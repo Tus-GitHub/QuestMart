@@ -7,6 +7,7 @@ import SiteFooter from "./components/SiteFooter";
 import { themeBootScript } from "@/lib/theme.mjs";
 import "./globals.css";
 import "./animations.css";
+import "./light-theme.css";
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0c0f13" };
 export const metadata = {
   manifest: "/manifest.webmanifest",
