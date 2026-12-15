@@ -1,0 +1,462 @@
+/*
+ * Light theme "daylight aurora" — a hand-designed layer on top of the generated light palette
+ * (postcss/light-theme.cjs). Every selector here is scoped to html[data-scheme="light"], so the
+ * dark theme is untouched. Dark islands (data-scheme="dark": 3D scenes, cinematic art) are skipped.
+ * All motion is switched off by html[data-motion="off"] and prefers-reduced-motion.
+ */
+@property --lt-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+html[data-scheme="light"] {
+  --bg: #f7f4ff;
+  --panel: #ffffffcc;
+  --panel2: #f1ecff;
+  --line: #ddd5f5;
+  --text: #1a1633;
+  --muted: #5f5a7d;
+  --accent: #6a3df0;
+  --lt-pink: #ff4d94;
+  --lt-orange: #ff9a3c;
+  --lt-cyan: #19b8d6;
+  --lt-grad: linear-gradient(100deg, #6a3df0, #d23fd0 45%, #ff6f61 75%, #ff9a3c);
+}
+html[data-scheme="light"] body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ---- living aurora backdrop ------------------------------------------------------------ */
+html[data-scheme="light"] body::before,
+html[data-scheme="light"] body::after {
+  content: "";
+  position: fixed;
+  inset: -25%;
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform;
+}
+html[data-scheme="light"] body::before {
+  background:
+    radial-gradient(38% 34% at 22% 28%, #c9b6ff 0%, transparent 70%),
+    radial-gradient(34% 30% at 78% 22%, #ffc2de 0%, transparent 70%),
+    radial-gradient(40% 36% at 70% 78%, #a9e8f5 0%, transparent 70%);
+  opacity: 0.85;
+  animation: lt-aurora-a 38s ease-in-out infinite alternate;
+}
+html[data-scheme="light"] body::after {
+  background:
+    radial-gradient(30% 28% at 30% 75%, #ffd9a8 0%, transparent 70%),
+    radial-gradient(28% 26% at 88% 55%, #d6c8ff 0%, transparent 70%),
+    radial-gradient(26% 24% at 10% 12%, #bff0e0 0%, transparent 70%);
+  opacity: 0.7;
+  animation: lt-aurora-b 46s ease-in-out infinite alternate;
+}
+@keyframes lt-aurora-a {
+  0% { transform: translate3d(-4%, -2%, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(5%, 4%, 0) rotate(8deg) scale(1.12); }
+  100% { transform: translate3d(-2%, 6%, 0) rotate(-6deg) scale(1.05); }
+}
+@keyframes lt-aurora-b {
+  0% { transform: translate3d(4%, 3%, 0) rotate(0deg) scale(1.08); }
+  50% { transform: translate3d(-5%, -3%, 0) rotate(-9deg) scale(1); }
+  100% { transform: translate3d(3%, -5%, 0) rotate(7deg) scale(1.14); }
+}
+
+/* ---- header ---------------------------------------------------------------------------- */
+html[data-scheme="light"] .site-header {
+  background: #ffffffb8;
+  border-bottom: 1px solid #ffffff;
+  box-shadow: 0 1px 0 #e6defa, 0 10px 34px -18px #6a3df055;
+  backdrop-filter: blur(22px) saturate(1.6);
+}
+html[data-scheme="light"] .site-header::after {
+  background: linear-gradient(90deg, #6a3df0, #ff4d94, #ff9a3c, #19b8d6, #6a3df0);
+  background-size: 300% 100%;
+  animation: lt-flow 6s linear infinite;
+}
+@keyframes lt-flow {
+  to { background-position: -300% 0; }
+}
+
+/* ---- type ------------------------------------------------------------------------------ */
+html[data-scheme="light"] .section-heading h2,
+html[data-scheme="light"] .sell-banner h2 {
+  background: linear-gradient(100deg, #1a1633 0%, #4a2fc4 35%, #d23fd0 60%, #1a1633 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: lt-text-shift 9s ease-in-out infinite alternate;
+}
+@keyframes lt-text-shift {
+  to { background-position: 100% 0; }
+}
+html[data-scheme="light"] .eyebrow {
+  color: #6a3df0;
+  background: linear-gradient(90deg, #6a3df0, #ff4d94, #6a3df0);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: lt-flow-x 5s linear infinite;
+}
+@keyframes lt-flow-x {
+  to { background-position: -200% 0; }
+}
+html[data-scheme="light"] ::selection {
+  background: #6a3df0;
+  color: #fff;
+}
+html[data-scheme="light"] * {
+  scrollbar-color: #a58cf5 transparent;
+}
+html[data-scheme="light"] *::-webkit-scrollbar-thumb {
+  background: linear-gradient(#6a3df0, #ff4d94);
+}
+
+/* ---- buttons --------------------------------------------------------------------------- */
+html[data-scheme="light"] .button.primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff;
+  background: linear-gradient(100deg, #6a3df0, #d23fd0, #ff6f61, #6a3df0);
+  background-size: 300% 100%;
+  box-shadow: 0 10px 28px -10px #6a3df0aa, 0 2px 0 #ffffff55 inset;
+  animation: lt-flow-x 7s linear infinite, lt-cta-pulse 3.2s ease-in-out infinite;
+}
+html[data-scheme="light"] .button.primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, #ffffff77 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: lt-sheen 3.6s ease-in-out infinite;
+}
+html[data-scheme="light"] .button.primary:hover {
+  background: linear-gradient(100deg, #6a3df0, #d23fd0, #ff6f61, #6a3df0);
+  background-size: 300% 100%;
+  box-shadow: 0 16px 38px -10px #d23fd0cc, 0 2px 0 #ffffff55 inset;
+}
+@keyframes lt-sheen {
+  0%, 55% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+@keyframes lt-cta-pulse {
+  50% { box-shadow: 0 14px 34px -8px #d23fd0cc, 0 2px 0 #ffffff55 inset; }
+}
+html[data-scheme="light"] .button.secondary,
+html[data-scheme="light"] .icon-button {
+  background: #ffffffd9;
+  border: 1px solid #ddd5f5;
+  color: var(--text);
+  box-shadow: 0 6px 18px -12px #6a3df088;
+}
+html[data-scheme="light"] .button.secondary:hover,
+html[data-scheme="light"] .icon-button:hover {
+  background: #fff;
+  border-color: #b79dff;
+  box-shadow: 0 12px 26px -12px #6a3df0aa;
+}
+
+/* ---- cards: glass + rotating gradient edge ---------------------------------------------- */
+html[data-scheme="light"] .game-card,
+html[data-scheme="light"] .market-card,
+html[data-scheme="light"] .step-card,
+html[data-scheme="light"] .history-card {
+  position: relative;
+  background: #ffffffb8;
+  border: 1px solid #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 18px 44px -26px #6a3df066, 0 2px 0 #fff inset;
+  transition: box-shadow 0.35s, transform 0.35s, background 0.35s;
+}
+html[data-scheme="light"] .game-card::before,
+html[data-scheme="light"] .market-card::before,
+html[data-scheme="light"] .step-card::before,
+html[data-scheme="light"] .history-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--lt-angle), #6a3df0, #ff4d94, #ff9a3c, #19b8d6, #6a3df0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+html[data-scheme="light"] .game-card:hover::before,
+html[data-scheme="light"] .market-card:hover::before,
+html[data-scheme="light"] .step-card:hover::before,
+html[data-scheme="light"] .history-card:hover::before {
+  opacity: 1;
+  animation: lt-spin 5s linear infinite;
+}
+html[data-scheme="light"] .game-card:hover,
+html[data-scheme="light"] .market-card:hover,
+html[data-scheme="light"] .step-card:hover,
+html[data-scheme="light"] .history-card:hover {
+  background: #ffffffee;
+  box-shadow: 0 30px 60px -28px #6a3df099, 0 10px 30px -20px #ff4d9477, 0 2px 0 #fff inset;
+}
+@keyframes lt-spin {
+  to { --lt-angle: 360deg; }
+}
+html[data-scheme="light"] .game-card-info h3,
+html[data-scheme="light"] .market-card-title h3 {
+  color: var(--text);
+}
+html[data-scheme="light"] .market-card-bottom > strong {
+  background: var(--lt-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---- sell banner: full-colour feature panel -------------------------------------------- */
+html[data-scheme="light"] .sell-banner {
+  border: 0;
+  background: linear-gradient(120deg, #5b34e6, #b53bd8 45%, #ff5f7a 75%, #ff9a3c);
+  background-size: 200% 200%;
+  box-shadow: 0 30px 70px -30px #8a3df0aa;
+  animation: lt-banner 12s ease-in-out infinite alternate;
+}
+@keyframes lt-banner {
+  to { background-position: 100% 100%; }
+}
+html[data-scheme="light"] .sell-banner h2 {
+  background: none;
+  -webkit-text-fill-color: #fff;
+  color: #fff;
+  animation: none;
+}
+html[data-scheme="light"] .sell-banner p,
+html[data-scheme="light"] .sell-banner .eyebrow {
+  color: #ffffffe6;
+  -webkit-text-fill-color: #ffffffe6;
+  background: none;
+  animation: none;
+}
+html[data-scheme="light"] .sell-banner .button.primary {
+  background: #fff;
+  color: #4b2bc8;
+  animation: lt-cta-pulse 3.2s ease-in-out infinite;
+}
+html[data-scheme="light"] .sell-banner .button.primary::after {
+  display: none;
+}
+html[data-scheme="light"] .sell-banner-decoration {
+  color: #ffffff30;
+}
+html[data-scheme="light"] .sell-banner-decoration span {
+  animation: lt-float 7s ease-in-out infinite alternate;
+}
+html[data-scheme="light"] .sell-banner-decoration span:nth-child(2) { animation-delay: -2s; }
+html[data-scheme="light"] .sell-banner-decoration span:nth-child(3) { animation-delay: -4s; }
+@keyframes lt-float {
+  to { translate: 0 -18px; rotate: 12deg; }
+}
+
+/* ---- footer ---------------------------------------------------------------------------- */
+html[data-scheme="light"] .site-footer {
+  position: relative;
+  background: #ffffffb3;
+  border-top: 0;
+}
+html[data-scheme="light"] .site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, #6a3df0, #ff4d94, #ff9a3c, #19b8d6, #6a3df0);
+  background-size: 300% 100%;
+  animation: lt-flow 8s linear infinite;
+}
+
+/* ---- inputs ---------------------------------------------------------------------------- */
+html[data-scheme="light"] input:focus,
+html[data-scheme="light"] select:focus,
+html[data-scheme="light"] textarea:focus {
+  outline: none;
+  border-color: #6a3df0;
+  box-shadow: 0 0 0 4px #6a3df033;
+}
+
+/* ---- sparkles: twinkling stars floating up through the page ---------------------------- */
+html[data-scheme="light"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(2.5px 2.5px at 8% 22%, #8a63ff 0 60%, transparent 62%),
+    radial-gradient(2px 2px at 18% 68%, #ff4d94 0 60%, transparent 62%),
+    radial-gradient(3px 3px at 32% 40%, #19b8d6 0 60%, transparent 62%),
+    radial-gradient(2px 2px at 47% 82%, #ff9a3c 0 60%, transparent 62%),
+    radial-gradient(2.5px 2.5px at 58% 14%, #8a63ff 0 60%, transparent 62%),
+    radial-gradient(2px 2px at 71% 56%, #ff4d94 0 60%, transparent 62%),
+    radial-gradient(3px 3px at 84% 30%, #ff9a3c 0 60%, transparent 62%),
+    radial-gradient(2px 2px at 93% 76%, #19b8d6 0 60%, transparent 62%),
+    radial-gradient(2px 2px at 64% 90%, #8a63ff 0 60%, transparent 62%),
+    radial-gradient(2.5px 2.5px at 26% 8%, #ff4d94 0 60%, transparent 62%);
+  animation: lt-twinkle 4.5s ease-in-out infinite alternate, lt-rise 26s linear infinite;
+}
+@keyframes lt-twinkle {
+  0% { opacity: 0.25; }
+  100% { opacity: 0.95; }
+}
+@keyframes lt-rise {
+  from { transform: translate3d(0, 4vh, 0); }
+  to { transform: translate3d(0, -6vh, 0); }
+}
+
+/* ---- pointer spotlight + sheen on cards ------------------------------------------------- */
+html[data-scheme="light"] .game-card::after,
+html[data-scheme="light"] .market-card::after,
+html[data-scheme="light"] .step-card::after,
+html[data-scheme="light"] .history-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), #8a63ff30, transparent 65%),
+    linear-gradient(115deg, transparent 38%, #ffffff99 50%, transparent 62%) -160% 0 / 60% 100% no-repeat;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+html[data-scheme="light"] .game-card:hover::after,
+html[data-scheme="light"] .market-card:hover::after,
+html[data-scheme="light"] .step-card:hover::after,
+html[data-scheme="light"] .history-card:hover::after {
+  opacity: 0.9;
+  animation: lt-card-sheen 2.4s ease-in-out infinite;
+}
+@keyframes lt-card-sheen {
+  0%, 60% { background-position: 0 0, -160% 0; }
+  100% { background-position: 0 0, 260% 0; }
+}
+html[data-scheme="light"] .step-card svg,
+html[data-scheme="light"] .studio-steps span {
+  animation: lt-bob 3.6s ease-in-out infinite alternate;
+}
+@keyframes lt-bob {
+  to { translate: 0 -4px; }
+}
+
+/* ---- navigation, toggle ---------------------------------------------------------------- */
+html[data-scheme="light"] .main-nav a {
+  background: linear-gradient(90deg, #6a3df0, #ff4d94) no-repeat 0 100% / 0 2px;
+  transition: background-size 0.35s, color 0.2s;
+}
+html[data-scheme="light"] .main-nav a:hover {
+  background-size: 100% 2px;
+  color: #6a3df0;
+}
+html[data-scheme="light"] [aria-label^="Switch to"] {
+  animation: lt-halo 3s ease-in-out infinite;
+}
+@keyframes lt-halo {
+  0%, 100% { box-shadow: 0 0 0 0 #ff9a3c55; }
+  50% { box-shadow: 0 0 0 9px #ff9a3c00, 0 0 22px 2px #ff9a3c66; }
+}
+
+/* ---- panels that were still plain grey -------------------------------------------------- */
+html[data-scheme="light"] .library-toolbar {
+  background: linear-gradient(135deg, #ffffffcc, #efe8ffcc 60%, #ffe8f1cc);
+  border: 1px solid #ffffff;
+  box-shadow: 0 20px 50px -30px #6a3df088;
+}
+
+/* ---- touch screens: no hover, so the effects run on their own --------------------------- */
+@media (hover: none), (pointer: coarse) {
+  html[data-scheme="light"] .game-card::before,
+  html[data-scheme="light"] .market-card::before,
+  html[data-scheme="light"] .step-card::before,
+  html[data-scheme="light"] .history-card::before {
+    opacity: 0.85;
+    animation: lt-edge-pulse 2.8s ease-in-out infinite alternate;
+  }
+  html[data-scheme="light"] .game-card:active,
+  html[data-scheme="light"] .market-card:active,
+  html[data-scheme="light"] .step-card:active,
+  html[data-scheme="light"] .history-card:active {
+    box-shadow: 0 34px 60px -26px #d23fd0aa, 0 2px 0 #fff inset;
+  }
+}
+@keyframes lt-edge-pulse {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+@media (max-width: 700px) {
+  html[data-scheme="light"] body::before,
+  html[data-scheme="light"] body::after { inset: -8%; }
+  html[data-scheme="light"] body::before { animation-duration: 24s; }
+  html[data-scheme="light"] body::after { animation-duration: 30s; opacity: 0.55; }
+  html[data-scheme="light"] .section-heading h2 { animation-duration: 6s; }
+}
+
+@media (prefers-reduced-data: reduce) {
+  html[data-scheme="light"] body::after,
+  html[data-scheme="light"]::before { display: none; }
+  html[data-scheme="light"] body::before { animation: none; }
+}
+
+/* ---- motion off / reduced ---------------------------------------------------------------- */
+html[data-motion="off"][data-scheme="light"]::before,
+html[data-motion="off"][data-scheme="light"] .game-card::after,
+html[data-motion="off"][data-scheme="light"] .market-card::after,
+html[data-motion="off"][data-scheme="light"] .step-card::after,
+html[data-motion="off"][data-scheme="light"] .history-card::after,
+html[data-motion="off"][data-scheme="light"] .step-card svg,
+html[data-motion="off"][data-scheme="light"] [aria-label^="Switch to"],
+html[data-motion="off"][data-scheme="light"] body::before,
+html[data-motion="off"][data-scheme="light"] body::after,
+html[data-motion="off"][data-scheme="light"] .site-header::after,
+html[data-motion="off"][data-scheme="light"] .site-footer::before,
+html[data-motion="off"][data-scheme="light"] .eyebrow,
+html[data-motion="off"][data-scheme="light"] .section-heading h2,
+html[data-motion="off"][data-scheme="light"] .button.primary,
+html[data-motion="off"][data-scheme="light"] .button.primary::after,
+html[data-motion="off"][data-scheme="light"] .game-card::before,
+html[data-motion="off"][data-scheme="light"] .market-card::before,
+html[data-motion="off"][data-scheme="light"] .step-card::before,
+html[data-motion="off"][data-scheme="light"] .history-card::before,
+html[data-motion="off"][data-scheme="light"] .sell-banner,
+html[data-motion="off"][data-scheme="light"] .sell-banner-decoration span {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-scheme="light"]::before,
+  html[data-scheme="light"] .game-card::after,
+  html[data-scheme="light"] .market-card::after,
+  html[data-scheme="light"] .step-card::after,
+  html[data-scheme="light"] .history-card::after,
+  html[data-scheme="light"] .step-card svg,
+  html[data-scheme="light"] [aria-label^="Switch to"],
+  html[data-scheme="light"] body::before,
+  html[data-scheme="light"] body::after,
+  html[data-scheme="light"] .site-header::after,
+  html[data-scheme="light"] .site-footer::before,
+  html[data-scheme="light"] .eyebrow,
+  html[data-scheme="light"] .section-heading h2,
+  html[data-scheme="light"] .button.primary,
+  html[data-scheme="light"] .button.primary::after,
+  html[data-scheme="light"] .game-card::before,
+  html[data-scheme="light"] .market-card::before,
+  html[data-scheme="light"] .step-card::before,
+  html[data-scheme="light"] .history-card::before,
+  html[data-scheme="light"] .sell-banner,
+  html[data-scheme="light"] .sell-banner-decoration span {
+    animation: none;
+  }
+}

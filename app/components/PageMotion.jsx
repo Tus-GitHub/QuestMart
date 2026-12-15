@@ -77,5 +77,26 @@ export default function PageMotion() {
     };
   }, []);
 
+  // Pointer spotlight: cards expose the pointer position as --mx/--my (used by the light theme).
+  useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let frame = 0;
+    function move(event) {
+      const card = event.target.closest?.(".game-card, .market-card, .step-card, .history-card");
+      if (!card) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const box = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${event.clientX - box.left}px`);
+        card.style.setProperty("--my", `${event.clientY - box.top}px`);
+      });
+    }
+    document.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("pointermove", move);
+    };
+  }, []);
+
   return null;
 }
