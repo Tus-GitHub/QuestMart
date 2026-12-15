@@ -40,7 +40,7 @@ export default function MarketplaceWorld({ covered }) {
     };
   }, [motionDisabled, covered]);
   return (
-    <header ref={host} className="market-world">
+    <header ref={host} className="market-world" data-scheme="dark">
       <div className="market-world-fallback" aria-hidden="true">
         <i />
         <i />

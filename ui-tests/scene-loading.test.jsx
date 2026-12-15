@@ -31,6 +31,9 @@ beforeEach(() => {
     disconnect() {}
   });
   vi.stubGlobal("matchMedia", () => ({ matches: false }));
+  // The world scene waits for an idle moment after page load; run idle work immediately here.
+  vi.stubGlobal("requestIdleCallback", (callback) => { callback(); return 1; });
+  vi.stubGlobal("cancelIdleCallback", () => {});
   mocks.motionDisabled = false;
   mocks.createWorldScene.mockReset().mockImplementation((element, items, options) => {
     options.onReady();
@@ -75,6 +78,24 @@ test("world import finishing while paused defers creation and can resume", async
   await act(async () => { root.render(world()); await vi.dynamicImportSettled(); });
   expect(mocks.createWorldScene).toHaveBeenCalledTimes(1);
   expect(host.firstChild.dataset.ready).toBe("true");
+});
+
+test("world waits for the page load event before importing the 3D module", async () => {
+  const readyState = vi.spyOn(document, "readyState", "get").mockReturnValue("loading");
+  try {
+    await act(async () => root.render(world()));
+    await visible();
+    mocks.worldGate.resolve();
+    await act(async () => { await vi.dynamicImportSettled(); });
+    expect(mocks.createWorldScene).not.toHaveBeenCalled();
+    await act(async () => {
+      window.dispatchEvent(new Event("load"));
+      await vi.dynamicImportSettled();
+    });
+    expect(mocks.createWorldScene).toHaveBeenCalledTimes(1);
+  } finally {
+    readyState.mockRestore();
+  }
 });
 
 test("world creation failure releases the loading guard for the next visible event", async () => {

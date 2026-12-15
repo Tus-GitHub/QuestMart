@@ -205,7 +205,7 @@ function OrderHistory({ user }) {
                     key={order.id}
                     style={{ "--entry-delay": `${Math.min(index, 5) * 45}ms` }}
                   >
-                    <div className="history-art">
+                    <div className="history-art" data-scheme="dark">
                       <Media
                         src={order.snapshot_photo}
                         alt=""

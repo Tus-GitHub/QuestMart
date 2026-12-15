@@ -20,6 +20,7 @@ export function ListingPreview({ item, origin, onClose }) {
     <Dialog
       label={item.title}
       wide
+      scheme="dark"
       className={`inspection-dialog listing-inspection ${leaving ? "inspection-leaving" : ""}`}
       onOpen={open}
       onClose={close}

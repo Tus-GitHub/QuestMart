@@ -1907,10 +1907,6 @@ html[data-motion="off"] .preview-visual-image {
   .site-header .main-nav a {
     padding: 15px;
   }
-  .site-header .main-nav a.active::after {
-    left: 0;
-    bottom: 20px;
-  }
 }
 .commerce-experience {
   color-scheme: dark;

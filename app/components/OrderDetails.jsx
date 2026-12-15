@@ -47,7 +47,7 @@ export default function OrderDetails({ order, userId, onClose }) {
         </div>
       }
     >
-      <div className="order-detail-hero">
+      <div className="order-detail-hero" data-scheme="dark">
         <Media
           src={order.snapshot_photo}
           alt=""

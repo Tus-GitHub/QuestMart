@@ -3,6 +3,7 @@ import ClientInitializer from "./ClientInitializer";
 import UIProvider from "./components/UIProvider";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
+import { themeBootScript } from "@/lib/theme.mjs";
 import "./globals.css";
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0c0f13" };
 export const metadata = {
@@ -18,7 +19,10 @@ export const metadata = {
 };
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" data-scheme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
       <body>
         <Providers>
           <UIProvider>

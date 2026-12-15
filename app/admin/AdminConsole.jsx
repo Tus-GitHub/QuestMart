@@ -1118,7 +1118,7 @@ function DetailDialog({ detail, onClose }) {
         </div>
       }
     >
-      <div className={`admin-inspect-hero ${cover ? "has-cover" : ""}`}>
+      <div className={`admin-inspect-hero ${cover ? "has-cover" : ""}`} data-scheme="dark">
         {cover ? (
           <Media src={cover} alt="" sizes="(max-width:700px) 100vw, 820px" />
         ) : (

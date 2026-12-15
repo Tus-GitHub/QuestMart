@@ -107,7 +107,7 @@ function CheckoutReview({ id }) {
               <span className="eyebrow">THE PLAYER’S COPY</span>
               <span className="checkout-platform">{item.platform}</span>
             </div>
-            <div className="checkout-cover">
+            <div className="checkout-cover" data-scheme="dark">
               <Media
                 key={item.photos[photo]}
                 src={item.photos[photo]}
