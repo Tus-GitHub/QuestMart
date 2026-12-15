@@ -1,0 +1,165 @@
+/* Site-wide motion layer. Pure CSS where possible; every rule is switched off
+   by the motion toggle (html[data-motion="off"]) and prefers-reduced-motion. */
+
+/* ---- Scroll reveal ---------------------------------------------------- */
+@keyframes appear-in {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+    scale: 0.985;
+  }
+}
+[data-appear] {
+  animation: appear-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(var(--appear-i, 0) * 65ms);
+}
+[data-appear]:nth-child(2) { --appear-i: 1; }
+[data-appear]:nth-child(3) { --appear-i: 2; }
+[data-appear]:nth-child(4) { --appear-i: 3; }
+[data-appear]:nth-child(5) { --appear-i: 4; }
+[data-appear]:nth-child(n + 6) { --appear-i: 5; }
+[data-appear].await-appear {
+  animation: none;
+  opacity: 0;
+  translate: 0 26px;
+  scale: 0.985;
+}
+html[data-motion="off"] [data-appear] {
+  animation: none;
+}
+html[data-motion="off"] [data-appear].await-appear {
+  opacity: 1;
+  translate: none;
+  scale: none;
+}
+
+/* ---- Route change ----------------------------------------------------- */
+@keyframes route-enter {
+  from {
+    opacity: 0;
+  }
+}
+main.route-enter {
+  animation: route-enter 0.34s ease-out;
+}
+
+/* ---- Scroll progress + header depth (scroll-driven, no JS) ------------ */
+@supports (animation-timeline: scroll()) {
+  @keyframes scroll-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes header-depth {
+    from {
+      box-shadow: 0 0 0 #0000;
+    }
+    to {
+      box-shadow: 0 12px 32px #0006;
+    }
+  }
+  .site-header {
+    animation: header-depth linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0 140px;
+  }
+  .site-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    pointer-events: none;
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+  html[data-motion="off"] .site-header,
+  html[data-motion="off"] .site-header::after {
+    animation: none;
+  }
+  html[data-motion="off"] .site-header::after {
+    display: none;
+  }
+}
+
+/* ---- Micro-interactions ----------------------------------------------- */
+.button:active,
+.icon-button:active,
+.save-game:active {
+  transform: scale(0.95);
+  transition-duration: 0.08s;
+}
+.store-buy svg,
+.game-card-info > button svg {
+  transition: translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.store-buy:hover svg,
+.game-card-info > button:hover svg {
+  translate: 3px -3px;
+}
+@keyframes heart-pop {
+  0% {
+    scale: 1;
+  }
+  35% {
+    scale: 1.55;
+  }
+  60% {
+    scale: 0.88;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes heart-ring {
+  from {
+    opacity: 0.55;
+    scale: 0.4;
+  }
+  to {
+    opacity: 0;
+    scale: 2.1;
+  }
+}
+.save-game.pop svg {
+  animation: heart-pop 0.55s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.save-game.pop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--accent);
+  pointer-events: none;
+  animation: heart-ring 0.6s ease-out forwards;
+}
+html[data-motion="off"] .save-game.pop svg,
+html[data-motion="off"] .save-game.pop::after {
+  animation: none;
+}
+html[data-motion="off"] .save-game.pop::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-appear],
+  [data-appear].await-appear {
+    animation: none;
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+  main.route-enter,
+  .save-game.pop svg,
+  .save-game.pop::after {
+    animation: none;
+  }
+  .site-header,
+  .site-header::after {
+    animation: none;
+  }
+}

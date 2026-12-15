@@ -246,13 +246,11 @@ export default function Marketplace() {
             <div className="game-grid market-card-grid" aria-busy={loading}>
               {items.map((item, index) => (
                 <article
-                  className="game-card market-card market-display reveal-in"
+                  className="game-card market-card market-display"
                   data-tilt
+                  data-appear
                   key={item.id}
-                  style={{
-                    animationDelay: Math.min(index, 7) * 45 + "ms",
-                    "--game-color": "#c1ef76",
-                  }}
+                  style={{ "--game-color": "#c1ef76" }}
                 >
                   <span className="card-shine" aria-hidden="true" />
                   <span className="market-display-number" aria-hidden="true">
