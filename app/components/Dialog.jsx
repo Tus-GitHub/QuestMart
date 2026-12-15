@@ -10,6 +10,7 @@ export default function Dialog({
   className = "",
   footer,
   onOpen,
+  scheme,
 }) {
   const ref = useRef(null);
   const openCallback = useRef(onOpen);
@@ -31,6 +32,7 @@ export default function Dialog({
     <dialog
       ref={ref}
       className={`dialog ${wide ? "dialog-wide" : ""} ${className}`}
+      data-scheme={scheme}
       aria-label={label}
       onCancel={(event) => {
         event.preventDefault();

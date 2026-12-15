@@ -1,3 +1,4 @@
+import { selectedListingGame } from "@/lib/listing-game.mjs";
 import { marketplace } from "@/lib/marketplace-server.mjs";
 import { requireUser } from "@/lib/auth.mjs";
 import {
@@ -31,10 +32,12 @@ export async function POST(request) {
     assertSameOrigin(request);
     const user = await requireUser(request);
     await rateLimit(request, "listing-create", 20, user._id);
+    const input = await readJson(request);
+    const game = selectedListingGame(input.gameToken);
     return jsonResponse(
       {
         success: true,
-        listing: await marketplace.create(user._id, await readJson(request)),
+        listing: await marketplace.create(user._id, { ...input, ...game }),
       },
       201,
     );

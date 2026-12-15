@@ -7,9 +7,14 @@ import {
   useCallback,
 } from "react";
 import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import { AnimatePresence, LazyMotion, MotionConfig, m } from "motion/react";
 import AuthModal from "./AuthModal";
 
 const UIContext = createContext(null);
+// Motion (motiondivision/motion) powers the interface micro-animations. `m` components render at
+// once and animate when the feature bundle (loaded separately, after hydration) arrives. The site's
+// motion toggle and the system reduced-motion setting both switch them off.
+const loadMotionFeatures = () => import("./motion-features").then((module) => module.default);
 export function useUI() {
   return useContext(UIContext);
 }
@@ -91,6 +96,8 @@ export default function UIProvider({ children }) {
         toggleMotion,
       }}
     >
+      <LazyMotion features={loadMotionFeatures} strict>
+        <MotionConfig reducedMotion={motionDisabled ? "always" : "user"}>
       {children}
       {auth ? (
         <AuthModal
@@ -99,12 +106,25 @@ export default function UIProvider({ children }) {
           motionDisabled={motionDisabled}
         />
       ) : null}
-      {toast ? (
-        <div className="toast" role="status">
-          <CheckCircleIcon />
-          {toast}
-        </div>
-      ) : null}
+      <AnimatePresence>
+        {toast ? (
+          <m.div
+            key={toast}
+            className="toast"
+            role="status"
+            // x keeps the toast centred (Motion owns this element's transform).
+            initial={{ opacity: 0, x: "-50%", y: 24, scale: 0.92 }}
+            animate={{ opacity: 1, x: "-50%", y: 0, scale: 1 }}
+            exit={{ opacity: 0, x: "-50%", y: 12, scale: 0.96, transition: { duration: 0.18 } }}
+            transition={{ type: "spring", stiffness: 420, damping: 30 }}
+          >
+            <CheckCircleIcon />
+            {toast}
+          </m.div>
+        ) : null}
+      </AnimatePresence>
+        </MotionConfig>
+      </LazyMotion>
     </UIContext.Provider>
   );
 }

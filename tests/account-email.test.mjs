@@ -161,17 +161,39 @@ test(
           assert.equal(token.token_hash, tokenHash(sent[0].raw));
         },
       );
+      let resentVerification;
       await t.test(
-        "verification is single use, sends welcome after verification and does not create a session",
+        "verification resend preserves earlier unexpired links",
+        async () => {
+          await client.query(
+            "UPDATE account_email_tokens SET created_at=now()-interval '2 minutes' WHERE user_id=$1",
+            [user.id],
+          );
+          await service.issue("verify", user.email);
+          resentVerification = sent.at(-1).raw;
+          assert.notEqual(resentVerification, sent[0].raw);
+          const active = await client.query(
+            "SELECT 1 FROM account_email_tokens WHERE user_id=$1 AND purpose='verify' AND consumed_at IS NULL",
+            [user.id],
+          );
+          assert.equal(active.rowCount, 2);
+        },
+      );
+      await t.test(
+        "verification consumes every verification link and sends welcome only once",
         async () => {
           await assert.rejects(
             service.redeem("reset", sent[0].raw, "123456"),
             (e) => e.status === 400,
           );
           await service.redeem("verify", sent[0].raw);
-          assert.equal(sent[1].kind, "welcome");
+          assert.equal(sent.at(-1).kind, "welcome");
           await assert.rejects(
             service.redeem("verify", sent[0].raw),
+            (e) => e.status === 400,
+          );
+          await assert.rejects(
+            service.redeem("verify", resentVerification),
             (e) => e.status === 400,
           );
           const {
@@ -183,14 +205,24 @@ test(
           assert.ok(updated.email_verified_at);
           assert.equal(updated.email_verification_required, false);
           await service.issue("verify", user.email);
-          assert.equal(sent.length, 2);
+          assert.equal(sent.length, 3);
         },
       );
       await t.test(
         "reset changes the hash, revokes old sessions and consumes recovery tokens",
         async () => {
           await service.issue("reset", user.email);
-          const reset = sent.find((x) => x.kind === "reset").raw;
+          const supersededReset = sent.at(-1).raw;
+          await client.query(
+            "UPDATE account_email_tokens SET created_at=now()-interval '2 minutes' WHERE user_id=$1 AND purpose='reset'",
+            [user.id],
+          );
+          await service.issue("reset", user.email);
+          const reset = sent.at(-1).raw;
+          await assert.rejects(
+            service.redeem("reset", supersededReset, "new-password"),
+            (e) => e.status === 400,
+          );
           await service.redeem("reset", reset, "new-password");
           const {
             rows: [updated],

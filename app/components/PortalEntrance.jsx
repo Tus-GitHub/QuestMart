@@ -52,6 +52,7 @@ export default function PortalEntrance({ game, onClose, onEnter }) {
     <Dialog
       label="Enter the QuestMart portal"
       className="portal-dialog"
+      scheme="dark"
       onClose={onClose}
     >
       <div className="portal-experience" data-status={status}>

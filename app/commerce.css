@@ -1907,10 +1907,6 @@ html[data-motion="off"] .preview-visual-image {
   .site-header .main-nav a {
     padding: 15px;
   }
-  .site-header .main-nav a.active::after {
-    left: 0;
-    bottom: 20px;
-  }
 }
 .commerce-experience {
   color-scheme: dark;
@@ -1924,3 +1920,10 @@ html[data-motion="off"] .preview-visual-image {
     font-size: 16px;
   }
 }
+
+.listing-game-picker { min-width: 0; }
+.listing-game-picker > input { width: 100%; margin-top: 8px; }
+.listing-game-results { list-style: none; padding: 4px; margin: 6px 0; max-height: 260px; overflow-y: auto; border: 1px solid #555; border-radius: 10px; background: #171923; }
+.listing-game-results:empty { display: none; }
+.listing-game-results [role="option"] { padding: 12px; cursor: pointer; color: #fff; border-radius: 6px; }
+.listing-game-results [role="option"]:hover, .listing-game-results [aria-selected="true"] { background: #363b4e; }

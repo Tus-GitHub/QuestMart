@@ -68,8 +68,13 @@ try {
   const upload = await request("/api/uploads", "POST", form, seller.cookie);
   assert.equal(upload.status, 201, upload.data.message);
   photoUrl = upload.data.url;
+  const games = await request('/api/listing-games?search=Elden%20Ring', 'GET', undefined, seller.cookie);
+  assert.equal(games.status, 200, games.data.message);
+  const game = games.data.results[0];
+  assert.ok(game, 'Library search must return a selectable game');
   const input = {
-    title: "Verification game " + prefix,
+    gameToken: game.token,
+    title: game.name,
     platform: "PS5",
     format: "disc",
     condition: "good",
@@ -85,7 +90,7 @@ try {
   const created = await request("/api/listings", "POST", input, seller.cookie);
   assert.equal(created.status, 201, created.data.message);
   const id = created.data.listing.id;
-  const list = await request("/api/listings?q=" + encodeURIComponent(prefix));
+  const list = await request("/api/listings?q=" + encodeURIComponent(game.name));
   assert.ok(list.data.listings.some((v) => v.id === id));
   assert.equal(
     (await request("/api/listings/" + id, "PATCH", input, other.cookie)).status,

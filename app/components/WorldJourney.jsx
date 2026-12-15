@@ -111,6 +111,7 @@ export default function WorldJourney({ games, onPreview, onPortal, covered }) {
     <section
       ref={host}
       className="world-journey"
+      data-scheme="dark"
       aria-label="Journey through game worlds"
       data-static={motionReady && motionDisabled}
       data-paused={paused}

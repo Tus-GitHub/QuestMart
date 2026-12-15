@@ -16,6 +16,7 @@ export default function GameWorldPreview({ game, origin, onClose }) {
     <Dialog
       label={game.name}
       wide
+      scheme="dark"
       className={`inspection-dialog ${leaving ? "inspection-leaving" : ""}`}
       onOpen={open}
       onClose={close}

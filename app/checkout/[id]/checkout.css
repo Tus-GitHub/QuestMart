@@ -742,3 +742,10 @@ html[data-motion="off"] .checkout-experience * {
     transition: none !important;
   }
 }
+
+.test-checkout { margin: 24px 0; }
+.test-checkout p { font-size: 13px; line-height: 1.6; margin: 12px 0; }
+.test-checkout fieldset { border: 0; padding: 0; min-width: 0; }
+.test-checkout label { display: grid; gap: 6px; margin: 12px 0; font-size: 13px; }
+.test-checkout input { width: 100%; padding: 12px; background: #15151c; border: 1px solid #555; border-radius: 8px; color: white; }
+.test-checkout input:focus-visible { outline: 2px solid #ee6557; }

@@ -21,6 +21,7 @@ function DiscoveryCard({ game, index, saved, onPreview, onSave }) {
       <span className="card-shine" aria-hidden="true" />
       <button
         className="game-card-image"
+        data-scheme="dark"
         onClick={(event) => onPreview(game, event.currentTarget)}
         aria-label={"Preview " + game.name}
       >

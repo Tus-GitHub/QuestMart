@@ -261,6 +261,7 @@ export default function Marketplace() {
                   </span>
                   <Link
                     className="game-card-image"
+                    data-scheme="dark"
                     href={"/listings/" + item.id}
                     aria-label={"View " + item.title}
                   >

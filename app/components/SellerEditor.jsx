@@ -10,6 +10,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { money, readable } from "@/lib/client-api.mjs";
 import { PLATFORMS, CONDITIONS } from "@/lib/listing-validation.mjs";
+import ListingGamePicker from "./ListingGamePicker";
 import Media from "./Media";
 export default function SellerEditor({
   form,
@@ -26,7 +27,7 @@ export default function SellerEditor({
   username,
 }) {
   const checklist = [
-    { label: "Game title", done: form.title.trim().length >= 2 },
+    { label: "Game title", done: Boolean(form.gameToken || form.existingGameTitle === form.title) },
     {
       label: "Price set",
       done:
@@ -35,7 +36,7 @@ export default function SellerEditor({
         Number(form.price) <= 100000,
     },
     { label: "Copy described", done: form.description.trim().length >= 20 },
-    { label: "Photo added", done: form.photos.length > 0 },
+    { label: "Library cover", done: Boolean(form.cover) },
   ];
   const complete = checklist.filter((step) => step.done).length;
   return (
@@ -66,25 +67,13 @@ export default function SellerEditor({
             <i style={{ width: complete * 25 + "%" }} />
           </div>
         </div>
-        <form className="form-stack" onSubmit={submit}>
+        <form className="form-stack" onSubmit={submit} noValidate>
           <fieldset disabled={busy} className="studio-fields">
             <legend>
               <span>01</span>The game
             </legend>
             <div className="form-grid">
-              <label className="span-two">
-                Game title
-                <input
-                  ref={titleInput}
-                  name="title"
-                  value={form.title}
-                  onChange={change}
-                  required
-                  minLength={2}
-                  maxLength={120}
-                  placeholder="e.g. Elden Ring"
-                />
-              </label>
+              <ListingGamePicker form={form} setForm={setForm} titleInput={titleInput} />
               <label>
                 Platform
                 <select name="platform" value={form.platform} onChange={change}>
@@ -161,9 +150,11 @@ export default function SellerEditor({
               <span>03</span>Make it real
             </legend>
             <p className="small muted">
-              Photos of your actual copy. 1–5 JPEG, PNG or WebP images, up to 3
+              Optional photos of your actual copy. Up to 4 JPEG, PNG or WebP images, up to 3
               MB each.
             </p>
+            {form.cover && <div className="photo-thumb"><Media src={form.cover} alt="Library cover (fixed)" sizes="110px" /><span className="photo-cover-label">LIBRARY COVER · FIXED</span></div>}
+            <p className="small muted">The library cover is always first and cannot be uploaded, removed, or replaced. Your photos appear after it.</p>
             <div className="photo-thumbs">
               {form.photos.map((url, i) => (
                 <div className="photo-thumb" key={url}>
@@ -172,9 +163,7 @@ export default function SellerEditor({
                     alt={"Listing photo " + (i + 1)}
                     sizes="110px"
                   />
-                  {i === 0 ? (
-                    <span className="photo-cover-label">COVER</span>
-                  ) : null}
+                  <span className="photo-cover-label">YOUR COPY</span>
                   <button
                     type="button"
                     disabled={uploading || busy}
@@ -191,7 +180,7 @@ export default function SellerEditor({
                 </div>
               ))}
             </div>
-            {form.photos.length < 5 ? (
+            {form.photos.length < 4 ? (
               <label className="upload-zone">
                 <span className="upload-glyph">
                   <ArrowUpTrayIcon />
@@ -199,7 +188,7 @@ export default function SellerEditor({
                 <strong>
                   {uploading ? "Optimizing your photo…" : "Choose a photo"}
                 </strong>
-                <span>Your first image becomes the cover.</span>
+                <span>Optional photos appear after the library cover.</span>
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -211,14 +200,17 @@ export default function SellerEditor({
             ) : null}
           </fieldset>
           {error ? (
-            <p className="notice error" role="alert">
-              {error}
-            </p>
+            <div id="listing-publish-errors" className="notice error" role="alert" tabIndex={-1} aria-labelledby="listing-error-heading">
+              <strong id="listing-error-heading">Your listing hasn’t been published. Please fix:</strong>
+              <ul>{error.split('\n').filter(Boolean).map(message => <li key={message}>{message}</li>)}</ul>
+            </div>
           ) : null}
           <div className="studio-submit">
             <button
+              type="submit"
               className="button primary"
-              disabled={busy || uploading || !form.photos.length}
+              aria-describedby={error ? "listing-publish-errors" : undefined}
+              disabled={busy || uploading}
             >
               {busy ? "Saving…" : editing ? "Save changes" : "Publish listing"}
               <ArrowUpRightIcon />
@@ -249,10 +241,10 @@ export default function SellerEditor({
           <article className="studio-preview-card" data-tilt>
             <span className="card-shine" aria-hidden="true" />
             <div className="studio-preview-art">
-              {form.photos[0] ? (
+              {form.cover ? (
                 <Media
-                  key={form.photos[0]}
-                  src={form.photos[0]}
+                  key={form.cover}
+                  src={form.cover}
                   alt="Your listing cover preview"
                   sizes="(max-width:700px) 85vw, 400px"
                 />

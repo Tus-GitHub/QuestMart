@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import {
   CheckCircleIcon,
   ClockIcon,
@@ -39,13 +40,14 @@ export default function OrderDetails({ order, userId, onClose }) {
               ? "Test order · no real charge"
               : "Your order record"}
           </span>
+          {purchase && order.status === "pending" && order.payment_provider === "razorpay" && <Link className="button primary" href={"/checkout/" + order.listing_id}>Resume test payment</Link>}
           <button className="button secondary" onClick={onClose}>
             Back to orders
           </button>
         </div>
       }
     >
-      <div className="order-detail-hero">
+      <div className="order-detail-hero" data-scheme="dark">
         <Media
           src={order.snapshot_photo}
           alt=""

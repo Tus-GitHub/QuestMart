@@ -30,6 +30,8 @@ test(
         "003_admin.sql",
         "004_audit_permissions.sql",
         "005_account_email.sql",
+        "006_listing_game.sql",
+        "007_order_state_consistency.sql",
       ]);
       assert.deepEqual(await applyMigrations(client), []);
 
@@ -128,6 +130,7 @@ test(
       const {
         rows: [order],
       } = await client.query(orderSql, [ids.buyer, ids.seller, listing.id]);
+      await client.query("UPDATE listings SET status='reserved' WHERE id=$1", [listing.id]);
       await t.test(
         "orders are test-only with immutable snapshots and one active order per copy",
         async () => {
@@ -150,7 +153,7 @@ test(
             "23505",
           );
           await client.query(
-            "UPDATE orders SET status='cancelled' WHERE id=$1",
+            "UPDATE orders SET status='cancelled',payment_status='failed' WHERE id=$1",
             [order.id],
           );
           const replacement = await client.query(orderSql, [
