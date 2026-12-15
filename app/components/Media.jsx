@@ -2,7 +2,12 @@
 import Image from "next/image";
 import { useState } from "react";
 
-export default function Media({
+export default function Media(props) {
+  const sourceKey = typeof props.src === "string" ? props.src : props.src?.src || "";
+  return <MediaSource key={sourceKey} {...props} />;
+}
+
+function MediaSource({
   src,
   alt,
   priority = false,

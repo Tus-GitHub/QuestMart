@@ -23,6 +23,7 @@ export default function CinematicWorlds({
       loading = false,
       visible = false;
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReady(false);
     async function load() {
       if (
         disposed ||
@@ -37,7 +38,10 @@ export default function CinematicWorlds({
       loading = true;
       try {
         const { createWorldScene } = await import("@/lib/journey-scene.mjs");
-        if (disposed || preference.matches) return;
+        if (
+          disposed || !visible || pausedRef.current || preference.matches ||
+          navigator.connection?.saveData
+        ) return;
         controller.current = createWorldScene(element, games, {
           paused: pausedRef.current,
           onReady: () => {
@@ -50,6 +54,8 @@ export default function CinematicWorlds({
         controller.current.setProgress(progress.current);
       } catch {
         if (!disposed) setReady(false);
+      } finally {
+        loading = false;
       }
     }
     requestLoad.current = load;

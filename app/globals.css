@@ -1821,3 +1821,26 @@ textarea {
     display: none;
   }
 }
+
+/* Mobile app shell: retain zoom, safe areas, and usable form controls. */
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.site-header { padding-top: env(safe-area-inset-top); }
+.site-footer { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+.install-app { margin: 24px 0; max-width: 520px; }
+.install-app p { line-height: 1.6; color: var(--muted); }
+.install-app button { white-space: normal; min-height: 44px; }
+@media (max-width: 600px) {
+ input, textarea, select { font-size: 16px !important; }
+ .page-width, .form-grid > *, .checkout-layout > *, .studio-workspace > * { min-width: 0; }
+ .notice, .order-reference, .listing-game-results { overflow-wrap: anywhere; }
+ .icon-button { min-width: 44px; min-height: 44px; }
+}
+
+@media (max-width: 380px) {
+ .platform-strip > .page-width { gap: 14px; }
+ .platform-strip a { gap: 8px; min-height: 44px; }
+ .platform-glyph { flex: 0 0 42px; font-size: 18px; letter-spacing: -2px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+ .main-nav.is-open { max-height: calc(100dvh - 80px - env(safe-area-inset-top)); overflow-y: auto; }
+}

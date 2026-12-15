@@ -36,6 +36,7 @@ export default function ShowroomCanvas({
         callbacks.current.onReadyChange?.(value);
       }
     }
+    readyChange(false);
     async function load() {
       if (
         disposed ||
@@ -49,7 +50,10 @@ export default function ShowroomCanvas({
       loading = true;
       try {
         const { createShowroom } = await import("@/lib/showroom-scene.mjs");
-        if (disposed) return;
+        if (
+          disposed || !visible || pausedRef.current ||
+          navigator.connection?.saveData
+        ) return;
         controller.current = createShowroom(element, {
           mode,
           images,
@@ -62,6 +66,8 @@ export default function ShowroomCanvas({
         controller.current.setPaused(pausedRef.current);
       } catch {
         readyChange(false);
+      } finally {
+        loading = false;
       }
     }
     loadRef.current = load;

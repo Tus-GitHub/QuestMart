@@ -1,4 +1,6 @@
 "use client";
+import { listingCover } from "@/lib/listing-cover.mjs";
+import { sellerErrors } from "@/lib/seller-validation.mjs";
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useSelector } from "react-redux";
 import Link from "next/link";
@@ -22,6 +24,9 @@ import ExperienceSurface, {
 } from "../components/ExperienceSurface";
 const empty = {
   title: "",
+  cover: null,
+  gameToken: null,
+  existingGameTitle: null,
   platform: "PS5",
   format: "disc",
   condition: "good",
@@ -103,21 +108,27 @@ function SellerStudio() {
       const body = new FormData();
       body.set("photo", file);
       const data = await api("/api/uploads", { method: "POST", body });
-      setForm((f) => ({ ...f, photos: [...f.photos, data.url].slice(0, 5) }));
+      setForm((f) => ({ ...f, photos: [...f.photos, data.url].slice(0, 4) }));
     } catch (err) {
       setError(err.message);
     } finally {
       setUploading(false);
     }
   }
+  function showPublishError(message) {
+    setError(message);
+    requestAnimationFrame(() => {
+      const summary = document.getElementById('listing-publish-errors');
+      summary?.focus({ preventScroll: true });
+      summary?.scrollIntoView({ behavior: motionDisabled ? 'instant' : 'smooth', block: 'center' });
+    });
+  }
   async function submit(e) {
     e.preventDefault();
     if (busy || uploading) return;
     setError("");
-    if (!/^\d+(\.\d{1,2})?$/.test(form.price)) {
-      setError("Enter a price with at most two decimal places.");
-      return;
-    }
+    const errors = sellerErrors(form);
+    if (errors.length) { showPublishError(errors.join('\n')); return; }
     setBusy(true);
     try {
       await api(editing ? "/api/listings/" + editing : "/api/listings", {
@@ -133,7 +144,7 @@ function SellerStudio() {
       if (!wasEditing && page !== 1) setPage(1);
       else await refresh();
     } catch (err) {
-      setError(err.message);
+      showPublishError(err.message);
     } finally {
       setBusy(false);
     }
@@ -142,8 +153,11 @@ function SellerStudio() {
     setEditing(item.id);
     setForm({
       ...item,
+      gameToken: null,
+      existingGameTitle: item.steam_app_id ? item.title : null,
+      cover: listingCover(item.steam_app_id),
       price: String(item.price_paise / 100),
-      photos: item.photos,
+      photos: item.photos.filter(url => url !== listingCover(item.steam_app_id)),
     });
     setError("");
     focusEditor();

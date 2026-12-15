@@ -1,3 +1,4 @@
+import InstallApp from "./InstallApp";
 import Link from "next/link";
 export default function SiteFooter() {
   return (
@@ -13,6 +14,7 @@ export default function SiteFooter() {
           <Link href="/sell">Pass on a favorite ↗</Link>
         </div>
       </div>
+      <InstallApp />
       <div className="footer-bottom">
         <span>
           © {new Date().getFullYear()} QuestMart. Made for the love of play.

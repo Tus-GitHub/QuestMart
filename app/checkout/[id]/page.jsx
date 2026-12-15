@@ -11,9 +11,9 @@ import {
   MapPinIcon,
   CubeTransparentIcon,
   ArrowRightIcon,
-  PauseIcon,
 } from "@heroicons/react/24/outline";
 import { api, money, readable } from "@/lib/client-api.mjs";
+import TestCheckout from "../../components/TestCheckout";
 import Media from "../../components/Media";
 import ExperienceSurface, {
   ExperienceHeader,
@@ -70,7 +70,6 @@ function CheckoutReview({ id }) {
       </section>
     );
   const ownListing = user?._id === item.seller_id;
-  const unavailable = item.status !== "available";
   return (
     <>
       <ol className="checkout-steps" aria-label="Checkout progress">
@@ -85,7 +84,7 @@ function CheckoutReview({ id }) {
           <span>02</span>
           <div>
             <strong>Delivery details</strong>
-            <small>Not available yet</small>
+            <small>Test checkout</small>
           </div>
           <LockClosedIcon />
         </li>
@@ -93,7 +92,7 @@ function CheckoutReview({ id }) {
           <span>03</span>
           <div>
             <strong>Payment</strong>
-            <small>Not available yet</small>
+            <small>Test checkout</small>
           </div>
           <LockClosedIcon />
         </li>
@@ -181,8 +180,7 @@ function CheckoutReview({ id }) {
               <span className="eyebrow">DELIVERY</span>
               <h3>The next stop: your collection.</h3>
               <p>
-                Delivery details will be requested when checkout opens. You
-                don’t need to enter an address now.
+                Enter delivery details in the test checkout form. No shipment is arranged for test orders.
               </p>
             </div>
             <LockClosedIcon className="checkout-delivery-lock" />
@@ -227,38 +225,7 @@ function CheckoutReview({ id }) {
             <strong>{money(item.price_paise)}</strong>
             <small>Delivery charges are not included.</small>
           </div>
-          <div className="checkout-payment-notice" role="status">
-            <span>
-              <PauseIcon />
-            </span>
-            <div>
-              <h3>
-                {ownListing
-                  ? "This is your listing."
-                  : unavailable
-                    ? item.status === "sold"
-                      ? "This copy has a new player."
-                      : "This copy is marked as reserved."
-                    : "Checkout is getting ready."}
-              </h3>
-              <p>
-                {ownListing
-                  ? "You can update this game in your seller studio."
-                  : unavailable
-                    ? "This copy is not currently available to purchase. Explore the exchange for another game."
-                    : "Player payments are not open yet. You can review this copy and keep exploring while payment setup is completed."}
-              </p>
-            </div>
-          </div>
-          <button
-            className="button secondary full checkout-pay-button"
-            disabled
-          >
-            <LockClosedIcon />
-            {ownListing || unavailable
-              ? "Purchase unavailable"
-              : "Payment coming soon"}
-          </button>
+          <TestCheckout listingId={id} user={user} unavailable={ownListing || item.status === 'sold' || item.status === 'removed'} openAuth={openAuth} />
           <Link
             className="button primary full"
             href={ownListing ? "/sell" : "/marketplace"}

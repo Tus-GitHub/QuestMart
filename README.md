@@ -12,7 +12,7 @@ Authenticated sellers can upload photos, create/edit/remove listings and manage 
 
 The player exchange and seller studio share the storefront’s spatial styling, pointer highlights and motion preference. The marketplace includes quick-look dialogs and platform shortcuts. The studio includes a live listing preview, completeness checklist, status filters and collection pagination; inventory counts describe the current page. Game previews keep the close control and purchase actions outside their scrollable content. Phone and tablet layouts retain touch targets, readable forms, keyboard access and reduced-motion support.
 
-Payments are deliberately disabled while Razorpay test credentials are deferred. The checkout page explains this before taking delivery details or reserving inventory. No real or simulated payment can be confirmed through the public API.
+Razorpay test checkout is implemented and requires server-only test credentials. Live keys are rejected. Buyers enter delivery details, open Razorpay Checkout, and confirm an order only after the server verifies a captured payment. No real money or shipment is involved.
 
 The former MongoDB integration has been replaced. This creates a fresh database; old MongoDB users/data have not been imported.
 
@@ -48,9 +48,9 @@ Stopping preserves data. After reboot, start the database before the app. The lo
 
 ### Account email
 
-QuestMart uses Nodemailer over TLS with a dedicated Brevo SMTP account. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` and the trusted `APP_ORIGIN` in server-only environment variables. Use separate provider credentials for each live application. Never commit credentials or print email links/tokens in logs.
+QuestMart uses Nodemailer over TLS with a dedicated Brevo SMTP key. Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` and the trusted `APP_ORIGIN` in server-only environment variables. Use separate provider credentials for each live application. Never commit credentials or print email links/tokens in logs. Apps sharing a Brevo account still share its quota and reputation. For production deliverability, send from an owned domain authenticated in Brevo; a Gmail sender cannot be domain-authenticated and may be rewritten by the provider or filtered as spam. Inbox placement is never guaranteed.
 
-Migration `005_account_email.sql` adds verification state and hashed, expiring, single-use account tokens. Existing accounts retain access without being falsely marked email-verified. New signups require email verification before sign-in. Verification links last 24 hours; reset links last 30 minutes. Resetting a password revokes all existing sessions. Recovery requests give the same response for unknown accounts; IP and recipient limits plus a resend cooldown protect the sender.
+Migration `005_account_email.sql` adds verification state and hashed, expiring, single-use account tokens. Existing accounts retain access without being falsely marked email-verified. New signups require email verification before sign-in. Verification links last 24 hours; resending does not invalidate earlier unexpired verification links. Successful verification consumes all verification links for the account and sends welcome mail once. Reset links last 30 minutes and a new reset request replaces prior reset links. Resetting a password revokes all existing sessions. Recovery requests give the same response for unknown accounts; IP and recipient limits plus a resend cooldown protect the sender.
 
 The `/forgot-password`, `/resend-verification`, `/verify-email` and `/reset-password` pages share the gaming theme. Links carry tokens in URL fragments, removed after the page reads them, and require a POST confirmation; a mail scanner opening a link cannot consume it. HTML messages include plain-text alternatives. Welcome mail is sent after verification. Delivery failures keep the created account available for a later verification resend; welcome delivery failure does not undo successful verification.
 
@@ -115,7 +115,7 @@ npm test
 npm run build
 ```
 
-`npm test` runs unit tests and skips the PostgreSQL integration suites unless `TEST_DATABASE_URL` is explicitly set. Both integration suites use unique schemas inside rolled-back transactions. For local database integration checks without printing credentials:
+`npm test` runs the Node unit tests followed by the React UI regression tests in jsdom. PostgreSQL integration suites are skipped unless `TEST_DATABASE_URL` is explicitly set; they use unique schemas inside rolled-back transactions. `npm run test:ui` runs only the component tests. For local database integration checks without printing credentials:
 
 ```sh
 node --input-type=module -e "import nextEnv from '@next/env'; import { spawnSync } from 'node:child_process'; nextEnv.loadEnvConfig(process.cwd()); process.exit(spawnSync(process.execPath, ['--test'], { stdio: 'inherit', env: { ...process.env, TEST_DATABASE_URL: process.env.DATABASE_URL } }).status ?? 1)"
@@ -145,3 +145,39 @@ Payment-provider integration and webhook/reconciliation tests, account recovery,
 Run `node scripts/smoke-marketplace.mjs` against the local app on port 3010 to verify real uploads and listing permissions. It creates and removes only its own test accounts, listing and uploaded image. Supply BLOB_READ_WRITE_TOKEN locally for this check. Authentication, listing creation and uploads use PostgreSQL-backed rate limits.
 
 Featured editorial artwork is served locally. The larger catalog uses a cached server adapter for Steam's public storefront, with an explicitly labeled editorial fallback on upstream failure. Discovery references are separate from real seller inventory; no sample listings are presented as actual stock. Artwork remains owned by the respective publishers; each game links to its original Steam store page.
+
+
+## Razorpay test checkout setup
+
+Set `RAZORPAY_KEY_ID` (must start with `rzp_test_`), `RAZORPAY_KEY_SECRET`, and a separate `RAZORPAY_WEBHOOK_SECRET` in ignored `.env.local` or the intended Vercel environment. Never paste secrets into chat or use `NEXT_PUBLIC_` names. Enable automatic payment capture in the Razorpay test dashboard.
+
+Configure a test-mode webhook at `https://<your-host>/api/payments/razorpay/webhook` for `payment.captured` and `order.paid`, with the matching webhook secret. Local webhook delivery requires a reachable HTTPS endpoint. The route authenticates the raw body and fetches the payment with this deployment's test credentials before updating inventory.
+
+Buyer flow: open another seller's listing, continue to checkout, enter delivery details, and choose **Pay with Razorpay - TEST**. Successful captured payment changes the order to confirmed/paid and the listing to sold. Both parties can inspect the order under `/orders`. Buyers can resume pending payments there. If the browser closes or confirmation is interrupted, the signed webhook or **Check payment status** reconciles the payment. Delivery fees are not charged and test orders do not arrange shipment.
+
+A provider-backed reservation does not automatically expire: a Razorpay order could still be paid after the local timer. Dismissal and failed attempts retain the same provider order for retry. Releasing abandoned provider reservations requires a future provider-aware cancellation/reconciliation workflow; do not manually re-list them while payment remains possible. Provider creation occurs while the listing lock is held; if the network or database fails before commit, the unexposed provider order cannot be used by Checkout. Subsequent retries may create another unexposed provider order.
+
+Verification includes `tests/checkout.integration.test.mjs` (isolated PostgreSQL schema, rolled back) and `tests/payments.test.mjs`. These use a fake provider for deterministic settlement checks, not a real Razorpay-hosted transaction. Complete a hosted test purchase and webhook delivery after configuring credentials before treating the integration as accepted.
+
+Checkout tracks SDK loading, reservation, the provider window, verification, retry, and paid states separately. Duplicate submissions and stale provider callbacks cannot interrupt verification or overwrite a paid result. Dismissal preserves the reservation and permits retry or payment reconciliation.
+
+Migration `007_order_state_consistency.sql` enforces order/payment combinations and checks listing availability against its active order at transaction commit. Existing inconsistent records stop the migration for review; it does not infer payments or release reservations. Apply through the normal migration workflow, testing preview before production. Regression coverage includes commit-time checks in `tests/order-state.integration.test.mjs` and component tests under `ui-tests/` for scene retries, payment callback races, and image fallback recovery.
+
+
+## Seller game selection
+
+The seller editor searches the existing Steam library as the title is typed. New listings require selecting a result; the server verifies a signed selection and stores the official title plus `steam_app_id`. Changing the input clears the selection. Each physical copy remains a separate listing, even when it shares a library game ID. Migration `006_listing_game.sql` must be applied before deploying this change.
+
+Existing listings retain their titles and may be edited without reselection; changing their title requires a library selection. Existing spelling variants are not automatically merged. Games absent from the Steam catalog cannot currently be added as new listings; a broader console catalog or reviewed additions workflow is needed for those titles. Upstream outages show a labeled, limited editorial fallback instead of accepting arbitrary names.
+
+
+Seller titles are now displayed in a read-only field, separate from the search input. Publishing validates selection, price, description, and photos and displays errors instead of silently disabling submission. The server derives the library cover from the selected catalog ID and stores it first in the listing gallery. Zero seller uploads are allowed; up to four owned uploads follow the fixed cover. Existing listings adopt this cover order when saved. Unlinked legacy listings must select a library title before saving.
+
+
+## Home-screen app and mobile review
+
+QuestMart includes `/manifest.webmanifest`, 192/512px app icons, a maskable icon, an Apple touch icon, standalone launch mode, and an Add to home screen control in the footer. iPhone users receive Share > Add to Home Screen instructions; supported Android browsers use their install prompt. Installation requires HTTPS outside localhost. This is a home-screen web app, not an App Store/Play Store package.
+
+The service worker caches only `/offline.html`. It never caches API responses, account pages, listings, or payments. Browsing and submitting changes still require connectivity. A new worker follows normal browser update lifecycle rather than forcing a reload during checkout.
+
+Local mobile review: `scripts/audit-mobile.mjs` checks 13 routes at 320, 360, 375, 390, 430, 768, 844 landscape, and 1440px. It uses mocked account/listing data for layout coverage, not end-to-end commerce verification. `scripts/check-mobile-dialogs.mjs` checks menus and auth dialogs; `scripts/check-mobile-admin.mjs` uses a temporary local-only administrator and removes it afterward. `scripts/check-install.mjs` checks manifest, icons and offline navigation. These scripts require Playwright (or set PLAYWRIGHT_MODULE to its module URL), Edge, and a local production server on port 3020. Reports/screenshots go to ignored `.local/mobile-audit/`. Physical iOS/Android installation and on-screen-keyboard behavior still require real-device acceptance.
