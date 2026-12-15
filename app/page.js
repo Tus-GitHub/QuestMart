@@ -223,11 +223,10 @@ export default function Discover() {
             className={"game-grid " + (loading ? "catalog-loading" : "")}
             aria-busy={loading}
           >
-            {games.map((game, index) => (
+            {games.map((game) => (
               <DiscoveryCard
                 key={game.id}
                 game={game}
-                index={index}
                 saved={saved.includes(game.id)}
                 onPreview={openPreview}
                 onSave={toggleSaved}
@@ -337,7 +336,7 @@ export default function Discover() {
                 CubeIcon,
               ],
             ].map(([n, title, body, Icon]) => (
-              <div className="step-card" key={n}>
+              <div className="step-card" key={n} data-appear>
                 <div>
                   <Icon />
                   <span>{n}</span>

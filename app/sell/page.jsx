@@ -258,13 +258,13 @@ function SellerStudio() {
               </button>
             ) : null}
             <div className="studio-steps">
-              <span>
+              <span data-appear>
                 <PhotoIcon /> Show your copy
               </span>
-              <span>
+              <span data-appear>
                 <PencilSquareIcon /> Tell its story
               </span>
-              <span>
+              <span data-appear>
                 <ShoppingBagIcon /> Find its next player
               </span>
             </div>

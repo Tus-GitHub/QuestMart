@@ -2,7 +2,7 @@ import InstallApp from "./InstallApp";
 import Link from "next/link";
 export default function SiteFooter() {
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" data-appear>
       <div className="footer-top">
         <Link href="/" className="wordmark">
           quest<span>mart</span>

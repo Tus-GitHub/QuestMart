@@ -94,11 +94,11 @@ export default function SellerInventory({
         </div>
       ) : (
         <div className="collection-grid">
-          {visibleItems.map((item, index) => (
+          {visibleItems.map((item) => (
             <article
               key={item.id}
-              className="collection-card reveal-in"
-              style={{ animationDelay: Math.min(index, 7) * 35 + "ms" }}
+              className="collection-card"
+              data-appear
             >
               <Link href={"/listings/" + item.id} className="collection-cover">
                 <Media src={item.photos[0]} alt={item.title} sizes="140px" />

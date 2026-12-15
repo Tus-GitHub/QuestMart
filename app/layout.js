@@ -1,10 +1,12 @@
 import { Providers } from "@/redux/provider";
 import ClientInitializer from "./ClientInitializer";
+import PageMotion from "./components/PageMotion";
 import UIProvider from "./components/UIProvider";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import { themeBootScript } from "@/lib/theme.mjs";
 import "./globals.css";
+import "./animations.css";
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0c0f13" };
 export const metadata = {
   manifest: "/manifest.webmanifest",
@@ -30,6 +32,7 @@ export default function RootLayout({ children }) {
               Skip to content
             </a>
             <ClientInitializer />
+            <PageMotion />
             <SiteHeader />
             <main id="main-content">{children}</main>
             <SiteFooter />

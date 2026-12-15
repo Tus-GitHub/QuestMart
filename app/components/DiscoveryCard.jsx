@@ -1,6 +1,6 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useState } from "react";
 import {
   ArrowUpRightIcon,
   HeartIcon,
@@ -8,15 +8,14 @@ import {
 } from "@heroicons/react/24/outline";
 import Media from "./Media";
 
-function DiscoveryCard({ game, index, saved, onPreview, onSave }) {
+function DiscoveryCard({ game, saved, onPreview, onSave }) {
+  const [pop, setPop] = useState(false);
   return (
     <article
-      className="game-card reveal-in"
+      className="game-card"
       data-tilt
-      style={{
-        animationDelay: Math.min(index, 7) * 45 + "ms",
-        "--game-color": game.color || "#c1ef76",
-      }}
+      data-appear
+      style={{ "--game-color": game.color || "#c1ef76" }}
     >
       <span className="card-shine" aria-hidden="true" />
       <button
@@ -32,10 +31,14 @@ function DiscoveryCard({ game, index, saved, onPreview, onSave }) {
         <span className="game-card-year">{game.year}</span>
       </button>
       <button
-        className={"save-game " + (saved ? "saved" : "")}
+        className={"save-game " + (saved ? "saved " : "") + (pop ? "pop" : "")}
         aria-label={"Save " + game.name}
         aria-pressed={saved}
-        onClick={() => onSave(game.id)}
+        onClick={() => {
+          setPop(!saved);
+          onSave(game.id);
+        }}
+        onAnimationEnd={() => setPop(false)}
       >
         <HeartIcon />
       </button>
