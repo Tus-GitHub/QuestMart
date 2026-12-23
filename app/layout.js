@@ -1,13 +1,16 @@
 import { Providers } from "@/redux/provider";
 import ClientInitializer from "./ClientInitializer";
 import PageMotion from "./components/PageMotion";
+import QuestMotion from "./components/QuestMotion";
 import UIProvider from "./components/UIProvider";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import { themeBootScript } from "@/lib/theme.mjs";
+import { openingBootScript } from "@/lib/quest-motion.mjs";
 import "./globals.css";
 import "./animations.css";
 import "./light-theme.css";
+import "./quest-motion.css";
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0c0f13" };
 export const metadata = {
   manifest: "/manifest.webmanifest",
@@ -25,6 +28,7 @@ export default function RootLayout({ children }) {
     <html lang="en" data-scroll-behavior="smooth" data-scheme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: openingBootScript }} />
       </head>
       <body>
         <Providers>
@@ -34,6 +38,7 @@ export default function RootLayout({ children }) {
             </a>
             <ClientInitializer />
             <PageMotion />
+            <QuestMotion />
             <SiteHeader />
             <main id="main-content">{children}</main>
             <SiteFooter />

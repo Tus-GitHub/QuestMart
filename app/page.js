@@ -21,6 +21,7 @@ import DiscoveryCard from "./components/DiscoveryCard";
 import WorldJourney from "./components/WorldJourney";
 import PortalEntrance from "./components/PortalEntrance";
 import GameVault from "./components/GameVault";
+import QuestScene from "./components/QuestScene";
 import "./cinematic.css";
 import "./world-journey.css";
 
@@ -103,6 +104,7 @@ export default function Discover() {
   );
   return (
     <DiscoveryMotion paused={motionDisabled}>
+      <QuestScene />
       <div className="discover-page">
         <WorldJourney
           games={featuredGames}

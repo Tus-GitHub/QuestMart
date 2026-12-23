@@ -1,0 +1,665 @@
+/*
+ * Quest motion: the site's signature moments, all built around the ↗ in the QuestMart logo.
+ * Behaviour (measuring, observers, one-shot effects) lives in lib/quest-motion.mjs.
+ *
+ * Rules for this file:
+ *  - Only transform-like properties, opacity and masks move. Nothing here animates layout.
+ *  - Everything is inside prefers-reduced-motion: no-preference and is switched off by the motion
+ *    toggle (html[data-motion="off"]), leaving the page exactly as it looks without this file.
+ *  - White and black are written as rgb() because postcss/light-theme.cjs inverts hex colours.
+ */
+
+.qm-opening,
+.qm-token {
+  display: none;
+}
+/* The tabs are measured against their own row, so it stays positioned with motion on or off. */
+.genre-tabs[data-pill] {
+  position: relative;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- 1. Opening: the arrow cuts the screen in two ------------------------------------- */
+  /* html[data-opening] is set before first paint, once per browser session, on the home page. */
+  html[data-opening] .qm-opening {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    pointer-events: none;
+    contain: strict;
+    animation: qm-opening-end 1.7s step-end forwards;
+  }
+  @keyframes qm-opening-end {
+    to {
+      visibility: hidden;
+    }
+  }
+  .qm-cut {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    animation: 0.72s cubic-bezier(0.7, 0, 0.2, 1) 0.86s both;
+  }
+  .qm-cut-a {
+    clip-path: polygon(0 0, 100% 0, 100% 0.6%, 0.6% 100%, 0 100%);
+    animation-name: qm-cut-a;
+  }
+  .qm-cut-b {
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    animation-name: qm-cut-b;
+  }
+  @keyframes qm-cut-a {
+    to {
+      transform: translate3d(-56%, -56%, 0);
+    }
+  }
+  @keyframes qm-cut-b {
+    to {
+      transform: translate3d(56%, 56%, 0);
+    }
+  }
+  .qm-trail {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3px;
+    animation:
+      qm-trail 0.42s cubic-bezier(0.6, 0, 0.3, 1) 0.46s both,
+      qm-trail-out 0.26s linear 0.92s forwards;
+  }
+  @keyframes qm-trail {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes qm-trail-out {
+    to {
+      opacity: 0;
+    }
+  }
+  .qm-mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 84px;
+    height: 84px;
+    margin: -42px 0 0 -42px;
+    display: grid;
+    place-items: center;
+    border: 5px solid var(--accent);
+    border-radius: 20px;
+    color: var(--accent);
+    background: var(--bg);
+    font-size: 62px;
+    font-weight: 800;
+    line-height: 1;
+    animation:
+      qm-mark-in 0.42s cubic-bezier(0.2, 1.5, 0.4, 1) both,
+      qm-mark-out 0.3s ease-in 0.82s forwards;
+  }
+  @keyframes qm-mark-in {
+    from {
+      opacity: 0;
+      transform: rotate(-38deg) scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: rotate(-8deg) scale(1);
+    }
+  }
+  @keyframes qm-mark-out {
+    from {
+      opacity: 1;
+      transform: rotate(-8deg) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: rotate(-8deg) scale(1.5);
+    }
+  }
+  .qm-mark b {
+    position: absolute;
+    right: -15px;
+    bottom: -13px;
+    font-size: 40px;
+    background: var(--bg);
+    animation: qm-arrow-away 0.4s cubic-bezier(0.6, 0, 0.8, 0.4) 0.44s both;
+  }
+  @keyframes qm-arrow-away {
+    30% {
+      translate: -8px 8px;
+    }
+    to {
+      translate: 60vw -60vh;
+    }
+  }
+
+  /* ---- 2. Platforms: each console's button gets pressed ---------------------------------- */
+  .platform-glyph {
+    white-space: nowrap;
+  }
+  .qm-key {
+    display: inline-block;
+  }
+  html:not([data-motion="off"]) .platform-strip.qm-play .qm-key,
+  html:not([data-motion="off"]) .platform-strip a:hover .qm-key {
+    animation: qm-press 0.52s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+    animation-delay: calc(var(--key) * 85ms);
+  }
+  html:not([data-motion="off"]) .platform-strip a:hover .qm-key {
+    animation-name: qm-press-again;
+  }
+  @keyframes qm-press {
+    0% {
+      translate: 0 0;
+      scale: 1;
+    }
+    38% {
+      translate: 0 5px;
+      scale: 0.72;
+      color: var(--accent);
+    }
+    70% {
+      translate: 0 -4px;
+      scale: 1.16;
+      color: var(--accent);
+    }
+    100% {
+      translate: 0 0;
+      scale: 1;
+    }
+  }
+  @keyframes qm-press-again {
+    0%,
+    100% {
+      translate: 0 0;
+      scale: 1;
+    }
+    38% {
+      translate: 0 5px;
+      scale: 0.72;
+    }
+    70% {
+      translate: 0 -4px;
+      scale: 1.16;
+    }
+  }
+
+  /* ---- 3. Headlines are wiped on along the arrow's diagonal ------------------------------ */
+  html:not([data-motion="off"]) [data-reveal] :is(.section-heading, .vault-heading) h2 {
+    /* Room for descenders, which a mask would otherwise clip. */
+    padding-bottom: 0.16em;
+    margin-bottom: -0.16em;
+    -webkit-mask: linear-gradient(to top right, rgb(0 0 0) 46%, transparent 54%) 0% 100% / 250% 250%;
+    mask: linear-gradient(to top right, rgb(0 0 0) 46%, transparent 54%) 0% 100% / 250% 250%;
+    transition:
+      -webkit-mask-position 1.15s cubic-bezier(0.5, 0, 0.1, 1) 0.12s,
+      mask-position 1.15s cubic-bezier(0.5, 0, 0.1, 1) 0.12s;
+  }
+  html:not([data-motion="off"]) [data-reveal].await-reveal :is(.section-heading, .vault-heading) h2 {
+    -webkit-mask-position: 100% 0%;
+    mask-position: 100% 0%;
+  }
+
+  /* ---- 4. The vault: a deck of cases spins apart as you scroll --------------------------- */
+  @supports (animation-timeline: view()) {
+    .game-vault .vault-collection {
+      --qm-gap: 44px;
+      view-timeline: --qm-vault block;
+    }
+    .game-vault .vault-selection:nth-child(2) {
+      z-index: 1;
+    }
+    html:not([data-motion="off"]) .game-vault .vault-selection {
+      animation: qm-fan linear both;
+      animation-timeline: --qm-vault;
+      animation-range: cover 10% cover 46%;
+    }
+    @keyframes qm-fan {
+      from {
+        translate: calc((1 - var(--vault-index)) * (100% + var(--qm-gap))) 40px;
+        rotate: calc((var(--vault-index) - 1) * 13deg);
+        scale: 0.8;
+        animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+      }
+      to {
+        translate: 0 0;
+        rotate: 0deg;
+        scale: 1;
+      }
+    }
+    .game-vault .vault-selection:nth-child(1) { --qm-spin: -360deg; }
+    .game-vault .vault-selection:nth-child(2) { --qm-spin: 720deg; }
+    .game-vault .vault-selection:nth-child(3) { --qm-spin: 360deg; }
+    html:not([data-motion="off"]) .game-vault .game-case-object {
+      animation: qm-spin linear both;
+      animation-timeline: --qm-vault;
+      animation-range: cover 10% cover 46%;
+    }
+    @keyframes qm-spin {
+      from {
+        rotate: y var(--qm-spin);
+        animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+      }
+      to {
+        rotate: y 0deg;
+      }
+    }
+    html:not([data-motion="off"]) .game-vault :is(.vault-index, .vault-game-title, .vault-invite) {
+      animation: qm-label linear both;
+      animation-timeline: --qm-vault;
+      animation-range: cover 33% cover 44%;
+    }
+    @keyframes qm-label {
+      from {
+        opacity: 0;
+        translate: 0 14px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+    /* A glint runs across each cover as the case lands. */
+    .game-vault .game-case-front::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(
+        115deg,
+        rgb(255 255 255 / 0) 36%,
+        rgb(255 255 255 / 0.55) 50%,
+        rgb(255 255 255 / 0) 64%
+      );
+      translate: -130% 0;
+    }
+    html:not([data-motion="off"]) .game-vault .game-case-front::after {
+      animation: qm-glint linear both;
+      animation-timeline: --qm-vault;
+      animation-range: cover 43% cover 60%;
+    }
+    @keyframes qm-glint {
+      from {
+        translate: -130% 0;
+      }
+      to {
+        translate: 130% 0;
+      }
+    }
+  }
+
+  /* ---- 5. Cards stand up on the shelf, like cases being placed --------------------------- */
+  .game-grid > [data-appear],
+  .market-card[data-appear] {
+    animation-name: qm-stand;
+    animation-duration: 0.85s;
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  @keyframes qm-stand {
+    from {
+      opacity: 0;
+      transform-origin: 50% 100%;
+      transform: perspective(950px) rotateX(-62deg) rotateY(0deg) translateY(70px);
+    }
+  }
+
+  /* ---- 6. Genre pill glides between tabs (measured by lib/quest-motion.mjs) -------------- */
+  html:not([data-motion="off"]) .genre-tabs[data-pill] {
+    isolation: isolate;
+  }
+  html:not([data-motion="off"]) .genre-tabs[data-pill]::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    top: var(--pill-y);
+    width: var(--pill-w);
+    height: var(--pill-h);
+    translate: var(--pill-x) 0;
+    border-radius: 6px;
+    background: var(--accent);
+    transition:
+      translate 0.5s cubic-bezier(0.3, 1.35, 0.5, 1),
+      width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  html:not([data-motion="off"]) .genre-tabs[data-pill] button {
+    transition: color 0.25s;
+  }
+  html:not([data-motion="off"]) .genre-tabs[data-pill] button.active {
+    background: transparent;
+  }
+
+  /* ---- 7. Saving a game sends its cover to your saved list ------------------------------- */
+  .qm-loot,
+  .qm-loot > span,
+  .qm-spark {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 120;
+    pointer-events: none;
+  }
+  .qm-loot > span {
+    position: absolute;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .qm-loot img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid var(--accent);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+  }
+  .qm-spark {
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  /* ---- 8. Pass it on: the banner's covers keep moving to the next player ----------------- */
+  html:not([data-motion="off"]) .banner-stack > div {
+    left: 0;
+    top: 0;
+    animation: qm-pass 9s infinite both;
+    animation-delay: -1.5s;
+  }
+  html:not([data-motion="off"]) .banner-stack > div:nth-child(2) { animation-delay: -4.5s; }
+  html:not([data-motion="off"]) .banner-stack > div:nth-child(3) { animation-delay: -7.5s; }
+  @keyframes qm-pass {
+    0% {
+      z-index: 1;
+      opacity: 0;
+      transform: translate(-130px, 70px) rotate(-40deg) scale(0.82);
+      animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    7%, 29% {
+      z-index: 1;
+      opacity: 1;
+      transform: translate(0, 5px) rotate(-14deg) scale(1);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+    }
+    37%, 62% {
+      z-index: 2;
+      opacity: 1;
+      transform: translate(65px, 35px) rotate(8deg) scale(1);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+    }
+    70%, 92% {
+      z-index: 3;
+      opacity: 1;
+      transform: translate(140px, 75px) rotate(20deg) scale(1);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+    }
+    100% {
+      z-index: 3;
+      opacity: 0;
+      transform: translate(430px, -190px) rotate(46deg) scale(0.92);
+    }
+  }
+
+  /* ---- 9. The quest line: the arrow travels the three steps ------------------------------ */
+  @supports (animation-timeline: view()) {
+    .steps-grid {
+      view-timeline: --qm-steps block;
+    }
+    html:not([data-motion="off"]) .step-card svg path {
+      stroke-dasharray: 72;
+      animation: qm-draw linear both;
+      animation-timeline: --qm-steps;
+      animation-range: entry 15% entry 33%;
+    }
+    html:not([data-motion="off"]) .step-card:nth-child(2) svg path { animation-range: entry 48% entry 66%; }
+    html:not([data-motion="off"]) .step-card:nth-child(3) svg path { animation-range: entry 82% entry 100%; }
+    @keyframes qm-draw {
+      from {
+        stroke-dashoffset: 72;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    html:not([data-motion="off"]) .steps-grid > .step-card:not(.await-appear) {
+      animation:
+        appear-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards,
+        qm-reached linear both;
+      animation-timeline: auto, --qm-steps;
+      animation-range: normal, entry 20% entry 33%;
+    }
+    html:not([data-motion="off"]) .steps-grid > .step-card:nth-child(2):not(.await-appear) {
+      animation-range: normal, entry 53% entry 66%;
+    }
+    html:not([data-motion="off"]) .steps-grid > .step-card:nth-child(3):not(.await-appear) {
+      animation-range: normal, entry 87% entry 100%;
+    }
+    @keyframes qm-reached {
+      to {
+        border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+      }
+    }
+    @media (min-width: 701px) {
+      /* Side by side, each card waits for the arrow, which passes its middle at 1/6, 1/2 and 5/6 of
+         the line's own range (entry 40% to entry 100% + 220px, always reached before the footer ends). */
+      html:not([data-motion="off"]) .step-card svg path { animation-range: entry calc(46% + 10px) entry calc(56% + 60px); }
+      html:not([data-motion="off"]) .step-card:nth-child(2) svg path { animation-range: entry calc(66% + 85px) entry calc(76% + 135px); }
+      html:not([data-motion="off"]) .step-card:nth-child(3) svg path { animation-range: entry calc(86% + 158px) entry calc(96% + 205px); }
+      html:not([data-motion="off"]) .steps-grid > .step-card:not(.await-appear) { animation-range: normal, entry calc(47% + 20px) entry calc(53% + 45px); }
+      html:not([data-motion="off"]) .steps-grid > .step-card:nth-child(2):not(.await-appear) { animation-range: normal, entry calc(67% + 95px) entry calc(73% + 120px); }
+      html:not([data-motion="off"]) .steps-grid > .step-card:nth-child(3):not(.await-appear) { animation-range: normal, entry calc(87% + 168px) entry calc(93% + 195px); }
+      html:not([data-motion="off"]) .steps-grid[data-quest] {
+        position: relative;
+        padding-top: 54px;
+      }
+      html:not([data-motion="off"]) .steps-grid[data-quest]::before,
+      html:not([data-motion="off"]) .steps-grid[data-quest]::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 18px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--line);
+      }
+      html:not([data-motion="off"]) .steps-grid[data-quest]::after {
+        background: var(--accent);
+        transform-origin: 0 50%;
+        animation: qm-line linear both;
+        animation-timeline: --qm-steps;
+        animation-range: entry 40% entry calc(100% + 220px);
+      }
+      @keyframes qm-line {
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
+      }
+      /* As wide as the line, with the arrow at its right end: moving it by 100% of its own width
+         walks the arrow along the line without measuring anything. */
+      html:not([data-motion="off"]) .steps-grid[data-quest] > .qm-token {
+        display: block;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        z-index: 1;
+        height: 38px;
+        pointer-events: none;
+        animation: qm-walk linear both;
+        animation-timeline: --qm-steps;
+        animation-range: entry 40% entry calc(100% + 220px);
+      }
+      @keyframes qm-walk {
+        from {
+          transform: translateX(calc(-100% + 38px));
+        }
+        to {
+          transform: translateX(0);
+        }
+      }
+      .qm-token > i {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border: 2px solid var(--accent);
+        border-radius: 10px;
+        background: var(--bg);
+        color: var(--accent);
+        font-style: normal;
+        font-size: 22px;
+        font-weight: 800;
+        line-height: 1;
+      }
+    }
+  }
+
+  /* ---- 10. Arrows launch and return on hover --------------------------------------------- */
+  @media (hover: hover) and (pointer: fine) {
+    html:not([data-motion="off"])
+      :is(.button, .text-link, .vault-selection, .platform-strip a, .journey-game button):hover
+      svg:has(> path[d^="m4.5 19.5 15-15"]) {
+      animation: qm-launch 0.46s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes qm-launch {
+      45% {
+        translate: 13px -13px;
+        opacity: 0;
+      }
+      46% {
+        translate: -13px 13px;
+        opacity: 0;
+      }
+      100% {
+        translate: 0 0;
+        opacity: 1;
+      }
+    }
+  }
+
+  /* ---- 11. The 3D journey ---------------------------------------------------------------- */
+  /* html[data-quest="3d"] is set by lib/quest-stage.mjs only while lib/quest-scene.mjs is drawing.
+     The scene then replaces effects 4 and 9; without it they run as written above. */
+  .quest-canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    overflow: clip;
+    z-index: 60;
+    pointer-events: none;
+  }
+  .quest-canvas canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+  }
+  html[data-quest="3d"]:has(.main-nav.is-open) .quest-canvas {
+    visibility: hidden;
+  }
+  /* The vault holds still while its cases open; the empty space below it is the length of the scene. */
+  html[data-quest="3d"] .game-vault .vault-stage {
+    position: sticky;
+    top: var(--quest-pin, 92px);
+  }
+  html[data-quest="3d"] .game-vault::after {
+    content: "";
+    display: block;
+    height: 250svh;
+  }
+  html[data-quest="3d"] .game-vault :is(.game-case-object, .case-ground) {
+    visibility: hidden;
+    animation: none;
+  }
+  html[data-quest="3d"]:not([data-motion="off"]) .game-vault .vault-selection {
+    animation: none;
+  }
+  html[data-quest="3d"]:not([data-motion="off"]) .game-vault :is(.vault-index, .vault-game-title, .vault-invite) {
+    animation: none;
+    opacity: 0;
+    translate: 0 14px;
+    transition:
+      opacity 0.45s,
+      translate 0.6s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  html[data-quest="3d"]:not([data-motion="off"]) .game-vault [data-landed] :is(.vault-index, .vault-game-title, .vault-invite) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  html[data-quest="3d"]:not([data-motion="off"]) .steps-grid[data-quest] {
+    position: relative;
+    padding-top: 54px;
+  }
+  html[data-quest="3d"]:not([data-motion="off"]) .steps-grid[data-quest]::before,
+  html[data-quest="3d"]:not([data-motion="off"]) .steps-grid[data-quest]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+  html[data-quest="3d"]:not([data-motion="off"]) .steps-grid[data-quest]::after {
+    background: var(--accent);
+    transform-origin: 0 50%;
+    animation: none;
+    transform: scaleX(var(--quest-line, 0));
+  }
+  html[data-quest="3d"]:not([data-motion="off"]) .steps-grid[data-quest] > .qm-token {
+    display: none;
+  }
+  html[data-quest="3d"]:not([data-motion="off"]) .steps-grid > .step-card.step-card svg path {
+    stroke-dasharray: 72;
+    stroke-dashoffset: 72;
+    animation: none;
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  html[data-quest="3d"]:not([data-motion="off"]) .steps-grid > .step-card.step-card[data-lit] svg path {
+    stroke-dashoffset: 0;
+  }
+  html[data-quest="3d"]:not([data-motion="off"]) .steps-grid > .step-card.step-card.step-card:not(.await-appear) {
+    animation: appear-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    transition: border-color 0.5s;
+  }
+  html[data-quest="3d"]:not([data-motion="off"]) .steps-grid > .step-card[data-lit] {
+    border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  @media (max-width: 1050px) {
+    .game-vault .vault-collection { --qm-gap: 22px; }
+  }
+  @media (max-width: 700px) {
+    html[data-quest="3d"] .game-vault::after { height: 320svh; }
+    .game-vault .vault-collection { --qm-gap: 12px; }
+    .qm-mark {
+      width: 68px;
+      height: 68px;
+      margin: -34px 0 0 -34px;
+      font-size: 50px;
+      border-width: 4px;
+    }
+    .qm-mark b {
+      font-size: 32px;
+    }
+  }
+}
