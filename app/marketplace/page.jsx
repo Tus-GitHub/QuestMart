@@ -17,6 +17,7 @@ import { PLATFORMS } from "@/lib/listing-validation.mjs";
 import Media from "../components/Media";
 import ExperienceSurface from "../components/ExperienceSurface";
 import MarketplaceWorld from "../components/MarketplaceWorld";
+import RollingCount from "../components/RollingCount";
 import { ListingPreview } from "../components/GamePreview";
 import "../market-immersive.css";
 
@@ -173,14 +174,18 @@ export default function Marketplace() {
           </div>
           <div className="market-results-bar">
             <span role="status">
-              {loading
-                ? "Finding your next adventure…"
-                : error
-                  ? "Listings unavailable"
-                  : items.length +
-                    (items.length === 1 ? " copy" : " copies") +
+              {loading ? (
+                "Finding your next adventure…"
+              ) : error ? (
+                "Listings unavailable"
+              ) : (
+                <>
+                  <RollingCount value={items.length} />
+                  {(items.length === 1 ? " copy" : " copies") +
                     " on this page · Page " +
                     page}
+                </>
+              )}
             </span>
             {filtered ? (
               <button className="text-link" onClick={clearFilters}>
