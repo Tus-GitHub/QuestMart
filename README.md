@@ -143,6 +143,8 @@ PostgreSQL 17 is hosted in [Neon project questmart](https://console.neon.tech/ap
 
 The initial migration has been applied to both hosted branches. For future schema changes, add a numbered SQL migration, test it against preview first, then apply it to production with an owner **direct** connection. Set `DATABASE_URL` for that migration process only and run `npm run db:migrate`; never replace the Vercel runtime URL with the owner credential or run migrations on every request. Production deploys follow pushes to `main`; other branches use preview credentials. Local `.env.local` remains configured for the local database. No hosted credentials are committed.
 
+Release log (2026-12-17): pull requests #6 (theme switch and speed work), #7 (site-wide animations) and #8 (aurora light theme, phone animations, 7 unreferenced files removed from `public/`, non-breaking `npm audit fix`) are merged and live. Work reaches `main` only through a feature branch and pull request. `npm audit` still reports 17 advisories (11 moderate, 6 high, none critical) whose fixes are breaking upgrades of `next` and `@vercel/blob`; they need a separate, tested change. The technical handover in `.local/documentation` predates the theme and animation work and has not been regenerated.
+
 ## Remaining four-day work
 
 1. Hosting, PostgreSQL, authentication, catalog availability and the responsive redesign are configured.

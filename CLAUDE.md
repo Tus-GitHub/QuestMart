@@ -1,7 +1,7 @@
 # Working rules for QuestMart
 
 QuestMart is a game discovery storefront plus a player marketplace for pre-owned physical games.
-Live site: https://quest-mart.vercel.app. Local app: `C:\my\projects\QuestMart\questmart`.
+Live site: https://quest-mart.vercel.app. Local app: `C:\my\projects\active\questmart`.
 
 ## Existing project memory (read before starting any task)
 
