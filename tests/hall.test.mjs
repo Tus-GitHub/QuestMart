@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  ARRIVAL, COLUMNS, GATE_Z, HALF_WALL, LAND, PAD, PAVILIONS, PLACES, RADIUS, ROWS, SOLID, WALL_Z, arrivalFov, between, columnPlace,
+  ARRIVAL, COLUMNS, GATE_Z, HALF_WALL, LAB_HOME, LAND, PAD, PAVILIONS, PLACES, RADIUS, ROWS, SOLID, WALL_Z, arrivalFov, between, columnPlace,
   fromPavilion, gateCrossed, itemAt, keepIn, labAddress, padAt, push, readArrival, sellView, shelfPlan, spin, wheelColumns,
 } from "../lib/hall/plan.mjs";
 import { artIds, artUrl, parseArt } from "../lib/game-art.mjs";
@@ -115,11 +115,13 @@ test("the first live frame is framed like the arrival picture", () => {
 });
 
 test("the way back leads to the TS Labs the visitor came from, and nowhere else", () => {
-  assert.equal(labAddress("https://tslabs.vercel.app/", "quest-mart.vercel.app"), "https://tslabs.vercel.app/");
+  assert.equal(labAddress("https://enter-tslabs.vercel.app/", "quest-mart.vercel.app"), "https://enter-tslabs.vercel.app/");
   assert.equal(labAddress("https://tslabs.dpdns.org/", "questmart.tslabs.dpdns.org"), "https://tslabs.dpdns.org/");
   assert.equal(labAddress("", "questmart.tslabs.dpdns.org"), "https://tslabs.dpdns.org/");
-  assert.equal(labAddress("https://evil.example/", "quest-mart.vercel.app"), "https://tslabs.vercel.app/");
-  assert.equal(labAddress("http://localhost:5190/", "quest-mart.vercel.app"), "https://tslabs.vercel.app/");
+  assert.equal(labAddress("https://evil.example/", "quest-mart.vercel.app"), "https://enter-tslabs.vercel.app/");
+
+  assert.equal(labAddress("https://tslabs.vercel.app/", "quest-mart.vercel.app"), LAB_HOME, "a stranger's site is never gone back to");
+  assert.equal(labAddress("http://localhost:5190/", "quest-mart.vercel.app"), "https://enter-tslabs.vercel.app/");
   assert.equal(labAddress("http://localhost:5190/", "localhost"), "http://localhost:5190/");
   assert.deepEqual(readArrival("?from=tslabs&sound=off"), { fromLab: true, quiet: true, picture: false });
   assert.deepEqual(readArrival(""), { fromLab: false, quiet: false, picture: false });
