@@ -17,6 +17,7 @@
     "db:local:start": "node scripts/db-local.mjs start",
     "db:local:stop": "node scripts/db-local.mjs stop",
     "db:local:status": "node scripts/db-local.mjs status",
+    "hall:picture": "node scripts/hall-picture.mjs",
     "test:auth:smoke": "node scripts/smoke-auth.mjs"
   },
   "dependencies": {

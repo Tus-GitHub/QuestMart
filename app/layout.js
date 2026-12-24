@@ -5,6 +5,7 @@ import QuestMotion from "./components/QuestMotion";
 import UIProvider from "./components/UIProvider";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
+import OutsideHall from "./components/OutsideHall";
 import { themeBootScript } from "@/lib/theme.mjs";
 import { openingBootScript } from "@/lib/quest-motion.mjs";
 import "./globals.css";
@@ -39,9 +40,13 @@ export default function RootLayout({ children }) {
             <ClientInitializer />
             <PageMotion />
             <QuestMotion />
-            <SiteHeader />
+            <OutsideHall>
+              <SiteHeader />
+            </OutsideHall>
             <main id="main-content">{children}</main>
-            <SiteFooter />
+            <OutsideHall>
+              <SiteFooter />
+            </OutsideHall>
           </UIProvider>
         </Providers>
       </body>

@@ -26,6 +26,18 @@ Razorpay test checkout is implemented and requires server-only test credentials.
 
 The former MongoDB integration has been replaced. This creates a fresh database; old MongoDB users/data have not been imported.
 
+## Two views: Normal and Hi-Fi
+
+The header has two buttons. **Normal** is the site described above and stays the default. **Hi-Fi** (`/hifi`) is a world you walk around in, an island on the TS Labs lake: every game hangs on one great curved wall, with a place to sell and a player market on either side.
+
+- **Places.** The buttons along the screen carry you to the games, the sell screen, the player market or the TS Labs gate, and the arrow on each one points to where it is. Walking there works too: the light on the floor in front of a pavilion switches it on.
+- **Looking around.** Drag with the mouse, use the left and right arrow keys or Q/E, or hold the arrows at the sides of the screen. R turns around. A click on the ground captures the mouse (Esc frees it).
+- **Moving.** WASD walks, Shift runs, Space flies. The wheel or Z/X moves the wall, a click takes a game off it, / searches. Phones get a joystick and two buttons that move the wall.
+- **Selling.** The listing form opens on the sell screen itself, and the copy takes shape beside it as you type. It is the form of `/sell` (`SellerEditor` and `useListingForm`), with the same rules and the same API. Editing and removing listings stays on `/sell`.
+- **Shelves.** The desk under the wall switches between genres, the player market and search. Buying still opens Steam, and player copies open their normal listing page. A catalog error says so and offers a retry.
+- **From TS Labs.** Its QuestMart gate opens `/hifi?from=tslabs` and ends on the same picture the world opens with, `public/hall/arrival.webp`. If the view from the arrival point changes, run `npm run hall:picture` with the site running, deploy, then run `npm run previews -- questmart` in TS Labs.
+- **Code.** `lib/hall` holds the world (three.js, loaded only on this page), `lib/hall/plan.mjs` its tested map, `app/hifi` the page around it. `/api/games/art` looks up the larger Steam pictures for the wall. Without WebGL the page offers the normal view; reduced motion and the motion toggle calm the movement, and picture quality drops by itself on slow devices.
+
 ## Local setup
 
 Requirements: Node.js 22 and PostgreSQL 17 binaries on PATH (or `POSTGRES_BIN`). On this Windows machine the helper also checks `C:\Program Files\PostgreSQL\17\bin`.

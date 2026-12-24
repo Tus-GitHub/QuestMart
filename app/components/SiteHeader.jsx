@@ -12,6 +12,7 @@ import {
 } from "@heroicons/react/24/outline";
 import { useUI } from "./UIProvider";
 import ThemeToggle from "./ThemeToggle";
+import ViewSwitch from "./ViewSwitch";
 import { api } from "@/lib/client-api.mjs";
 import { signOutUserSuccess } from "@/redux/user/userSlice";
 
@@ -96,6 +97,7 @@ export default function SiteHeader() {
           ) : null}
         </nav>
         <div className="nav-actions">
+          <ViewSwitch />
           <ThemeToggle />
           {user ? (
             <>

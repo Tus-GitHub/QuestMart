@@ -1888,3 +1888,55 @@ html[data-theme-switch]::view-transition-old(root) {
 html[data-theme-switch]::view-transition-new(root) {
   z-index: 2;
 }
+
+/* Normal / Hi-Fi: the two ways to see the shop. */
+.view-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.view-switch a {
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--text);
+}
+.view-switch a:hover {
+  color: var(--accent);
+}
+.view-switch a[aria-current="true"] {
+  color: #0c0f13;
+  background: var(--accent);
+}
+/* The bar has no room for the full name beside the switch, so the Q stands for it. */
+@media (max-width: 480px), (min-width: 901px) and (max-width: 960px) {
+  .site-header .wordmark,
+  .site-header .wordmark > :is(i, span:not(.brand-symbol)) {
+    font-size: 0;
+  }
+}
+@media (max-width: 480px) {
+  .site-header .nav-signin svg {
+    display: none;
+  }
+  .view-switch a {
+    padding: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .nav-wrap {
+    padding-inline: 12px;
+    gap: 4px;
+  }
+  .nav-actions {
+    gap: 4px;
+  }
+  .view-switch a {
+    padding-inline: 7px;
+  }
+}
