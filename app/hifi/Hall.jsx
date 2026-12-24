@@ -8,6 +8,7 @@ import { catalog, genres } from "@/data/catalog.mjs";
 import { money, readable } from "@/lib/client-api.mjs";
 import { HALL_PATH, LAB_HOME, labAddress, PLACES, readArrival } from "@/lib/hall/plan.mjs";
 import SellerEditor from "../components/SellerEditor";
+import { openShelf } from "@/lib/hall/stock.mjs";
 import { useUI } from "../components/UIProvider";
 import useListingForm from "../components/useListingForm";
 import ViewSwitch from "../components/ViewSwitch";
@@ -45,6 +46,13 @@ const first = {
   selling: false,
   form: null, // where on the window the sell screen is, or null when the form sits below it
 };
+
+/** Whether this device can draw the world. Asking leaves nothing behind. */
+function can3D() {
+  const gl = document.createElement("canvas").getContext("webgl2");
+  gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  return Boolean(gl);
+}
 
 export default function Hall() {
   const router = useRouter();
@@ -85,10 +93,15 @@ export default function Hall() {
     const stopRescue = () => window.clearTimeout(rescue);
     window.addEventListener("pagehide", stopRescue);
     router.prefetch("/");
+    // The first games and their covers come down alongside the 3D code, not after it.
+    const early = can3D() ? openShelf(genres[0]) : undefined;
+    let taken = false;
     import("@/lib/hall/hall.mjs")
       .then(({ openHall }) => {
         if (gone) return null;
+        taken = true;
         return openHall({
+          early,
           canvas: canvas.current,
           pad: pad.current,
           compass: compass.current,
@@ -116,10 +129,16 @@ export default function Hall() {
       })
       .catch((error) => {
         console.error(error);
+        early?.stock.dispose();
+        early?.pictures.dispose();
         if (!gone) tell({ status: "flat" });
       });
     return () => {
       gone = true;
+      if (!taken) {
+        early?.stock.dispose();
+        early?.pictures.dispose();
+      }
       stopRescue();
       window.removeEventListener("pagehide", stopRescue);
       hall.current?.dispose();
