@@ -1,0 +1,878 @@
+/*
+ * The Hi-Fi world. Type, colours and controls follow TS Labs (tslabs/src/style.css), with QuestMart's
+ * lime as the accent. Colours are written as rgb() because postcss/light-theme.cjs rewrites hex
+ * colours for the light theme, and the hall is always dark.
+ */
+@font-face {
+  font-family: "Anybody Hall";
+  src: url("./anybody.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-stretch: 50% 150%;
+  font-display: swap;
+}
+body:has(.hall) {
+  overflow: hidden;
+  background: rgb(3 6 11);
+}
+.hall {
+  --ink: rgb(237 246 241);
+  --dim: rgb(214 232 226 / 0.76);
+  --line: rgb(214 232 226 / 0.26);
+  --night: rgb(3 6 11);
+  --lime: rgb(182 242 92);
+  --edge: clamp(16px, 2.6vw, 40px);
+  --low: max(24px, env(safe-area-inset-bottom));
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--night);
+  color-scheme: dark;
+  font-family: "Anybody Hall", "Segoe UI", system-ui, sans-serif;
+  font-weight: 460;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+.hall canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+.hall-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: center / cover;
+  pointer-events: none;
+  transition: opacity 0.7s;
+}
+.hall:not([data-status="loading"]) .hall-poster,
+.hall[data-picture] .hall-poster {
+  opacity: 0;
+}
+.hall h1,
+.hall h2 {
+  letter-spacing: -0.01em;
+}
+
+/* Along the top */
+.hall-top::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 -46px;
+  z-index: -1;
+  background: linear-gradient(rgb(3 6 11 / 0.82), rgb(3 6 11 / 0.5) 45%, transparent);
+}
+.hall-top {
+  z-index: 1;
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: max(18px, env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) 0 max(var(--edge), env(safe-area-inset-left));
+  text-shadow: 0 0 12px rgb(3 6 11 / 0.9);
+  pointer-events: none;
+}
+.hall-top a,
+.hall-top button {
+  pointer-events: auto;
+}
+.hall-name a {
+  display: inline-block;
+  padding-block: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: rgb(134 247 196);
+  border-bottom: 1px solid rgb(134 247 196 / 0.4);
+}
+.hall-name a:hover {
+  border-color: currentColor;
+}
+.hall-name h1 {
+  margin-top: 3px;
+  font-size: clamp(22px, 2.1vw, 32px);
+  font-weight: 850;
+  font-stretch: 140%;
+  line-height: 1.1;
+}
+.hall-tools {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.hall-text {
+  padding: 10px 0;
+  font-size: 15px;
+  font-weight: 540;
+  line-height: 1;
+  color: var(--ink);
+}
+.hall-text:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.hall :is(a, button, input):focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
+}
+
+.hall-sight {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: rgb(237 246 241 / 0.85);
+  box-shadow: 0 0 6px rgb(3 6 11);
+  opacity: 0;
+  pointer-events: none;
+}
+.hall[data-locked] .hall-sight {
+  opacity: 1;
+}
+
+/* Along the bottom */
+.hall-status {
+  position: absolute;
+  right: max(var(--edge), env(safe-area-inset-right));
+  bottom: var(--low);
+  max-width: 44ch;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: right;
+  text-shadow: 0 0 12px rgb(3 6 11), 0 0 3px rgb(3 6 11);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.hall-keys {
+  position: absolute;
+  left: max(var(--edge), env(safe-area-inset-left));
+  bottom: var(--low);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  max-width: 330px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--ink);
+  text-shadow: 0 0 10px rgb(3 6 11), 0 0 3px rgb(3 6 11);
+  pointer-events: none;
+}
+.hall-keys li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.hall-keys kbd {
+  min-width: 26px;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 620;
+  line-height: 1.1;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: rgb(3 6 11 / 0.6);
+}
+
+/* Where to go: one button for each place, in its own colour */
+.hall-ways {
+  position: absolute;
+  left: 50%;
+  bottom: var(--low);
+  display: flex;
+  gap: 8px;
+  translate: -50% 0;
+}
+.hall-ways button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 17px;
+  font-size: 15px;
+  font-weight: 640;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgb(3 6 11 / 0.72);
+  transition: border-color 0.2s, background 0.2s;
+}
+.hall-ways svg {
+  width: 17px;
+  height: 17px;
+  fill: var(--tone);
+  filter: drop-shadow(0 0 5px var(--tone));
+}
+.hall-ways button:hover:not(:disabled) {
+  border-color: var(--tone, var(--ink));
+  background: rgb(20 32 26 / 0.88);
+}
+.hall-ways .hall-about-turn {
+  border-color: transparent;
+}
+
+/* Hold to turn your head */
+.hall-look {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 104px;
+  margin-top: -52px;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgb(3 6 11 / 0.45);
+  touch-action: none;
+  transition: opacity 0.45s, background 0.2s;
+}
+.hall-look.left {
+  left: max(14px, env(safe-area-inset-left));
+}
+.hall-look.right {
+  right: max(14px, env(safe-area-inset-right));
+}
+.hall-look:hover {
+  background: rgb(20 32 26 / 0.85);
+}
+.hall-look:active {
+  background: rgb(120 165 62 / 0.5);
+}
+.hall-look svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Only there when the shelf did not load. */
+.hall-status .hall-text {
+  color: var(--lime);
+  pointer-events: auto;
+}
+/* With the mouse captured the hall is all there is; Esc brings the page back. */
+.hall-top,
+.hall-keys,
+.hall-status,
+.hall-pad,
+.hall-ways,
+.hall-turn {
+  transition: opacity 0.45s;
+}
+.hall[data-locked] :is(.hall-keys, .hall-look) {
+  opacity: 0;
+}
+.hall[data-locked] :is(.hall-tools, .hall-ways) {
+  opacity: 0.55;
+}
+.hall:is([data-open], [data-selling]) :is(.hall-keys, .hall-status, .hall-pad, .hall-turn, .hall-ways, .hall-look),
+.hall[data-leaving] :is(.hall-top, .hall-keys, .hall-status, .hall-pad, .hall-turn, .hall-ways, .hall-look),
+.hall[data-status="loading"] :is(.hall-keys, .hall-pad, .hall-turn, .hall-ways, .hall-look),
+.hall[data-status="flat"] :is(.hall-keys, .hall-status, .hall-pad, .hall-turn, .hall-ways, .hall-look) {
+  opacity: 0;
+  visibility: hidden;
+}
+.hall[data-picture] > :not(canvas) {
+  display: none;
+}
+
+.hall-door {
+  position: absolute;
+  left: 50%;
+  bottom: max(13vh, 96px);
+  display: grid;
+  gap: 5px;
+  width: max-content;
+  max-width: calc(100vw - 40px);
+  text-align: center;
+  text-shadow: 0 0 14px rgb(3 6 11), 0 0 4px rgb(3 6 11);
+  translate: -50% 12px;
+  opacity: 0;
+  transition: opacity 0.35s, translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.hall-door.on {
+  translate: -50% 0;
+  opacity: 1;
+}
+.hall-door strong {
+  font-size: clamp(24px, 2.8vw, 38px);
+  font-weight: 800;
+  font-stretch: 135%;
+  line-height: 1.05;
+}
+.hall-door span {
+  font-size: 17px;
+}
+
+/* A game in the hand */
+.hall-back {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  cursor: default;
+  background: rgb(3 6 11 / 0.35);
+  animation: hall-shade 0.4s both;
+}
+/* Behind the details of an open game, so they read well whatever the hall shows there. */
+.hall[data-open] .hall-back {
+  background: linear-gradient(90deg, transparent 42%, rgb(3 6 11 / 0.8) 60%);
+}
+@keyframes hall-shade {
+  from {
+    opacity: 0;
+  }
+}
+.hall .hall-back:focus-visible {
+  outline: none;
+}
+.hall-details {
+  position: absolute;
+  left: 56%;
+  right: max(var(--edge), env(safe-area-inset-right));
+  top: 50%;
+  max-width: 520px;
+  max-height: calc(100vh - 150px);
+  overflow-y: auto;
+  padding: 4px;
+  translate: 0 -50%;
+  user-select: text;
+  -webkit-user-select: text;
+  text-shadow: 0 0 14px rgb(3 6 11 / 0.8);
+  animation: hall-in 0.5s 0.12s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.hall-details:focus {
+  outline: none;
+}
+@keyframes hall-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+.hall-details h2 {
+  font-size: clamp(28px, 3.3vw, 52px);
+  font-weight: 830;
+  font-stretch: 125%;
+  line-height: 1.04;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.hall-line {
+  margin-top: 12px;
+  font-size: 17px;
+  color: var(--dim);
+}
+.hall-about {
+  display: -webkit-box;
+  margin-top: 18px;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.55;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+}
+.hall-details dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 20px 0 0;
+  font-size: 15px;
+}
+.hall-details dl div {
+  display: flex;
+  gap: 10px;
+}
+.hall-details dt {
+  color: var(--dim);
+}
+.hall-details dd {
+  margin: 0;
+}
+.hall-price {
+  margin-top: 26px;
+  font-size: 30px;
+  font-weight: 750;
+  line-height: 1.1;
+  color: var(--lime);
+  font-variant-numeric: tabular-nums;
+}
+.hall-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-top: 20px;
+}
+.hall-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 34px;
+  font-size: 17px;
+  font-weight: 720;
+  font-stretch: 114%;
+  line-height: 1.2;
+  color: rgb(8 20 6);
+  text-shadow: none;
+  background: var(--lime);
+  clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 50%, calc(100% - 18px) 100%, 18px 100%, 0 50%);
+  transition: background 0.2s;
+}
+.hall-go:hover {
+  background: rgb(209 255 138);
+}
+/* The shape cuts an outline off, so focus is shown inside it. */
+.hall .hall-go:focus-visible {
+  outline: 3px solid rgb(8 20 6);
+  outline-offset: -8px;
+}
+.hall-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  font-size: 15px;
+  font-weight: 540;
+}
+.hall-save[aria-pressed="true"] svg {
+  fill: var(--lime);
+  stroke: var(--lime);
+}
+.hall-small {
+  margin-top: 22px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+
+/* The form, exactly over the sell screen (Hall.jsx sets where that is on the window) */
+.hall-sell {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 26px 0;
+  color: var(--ink);
+  user-select: text;
+  -webkit-user-select: text;
+  animation: hall-shade 0.45s 0.5s both;
+}
+.hall-sell:focus {
+  outline: none;
+}
+.hall-sell > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.hall-sell > header h2 {
+  font-size: 26px;
+  font-weight: 820;
+  font-stretch: 125%;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: rgb(255 201 110);
+}
+.hall-sell > header button {
+  white-space: nowrap;
+}
+/* The seller studio's own editor. The heading and the preview are left out: the copy is right there. */
+.hall-sell .studio-workspace {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  margin: 0 -10px;
+  padding: 0 10px 26px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(214 232 226 / 0.4) transparent;
+}
+.hall-sell :is(.studio-preview-column, .studio-panel-heading) {
+  display: none;
+}
+.hall-sell .studio-editor {
+  margin: 0;
+  padding: 16px 0 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.hall-sell :is(input, select, textarea, label, legend, button) {
+  font-family: inherit;
+}
+.hall-sell :is(label, .small, .field-hint, .editor-progress > span, .notice) {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.hall-sell .editor-progress {
+  margin-top: 0;
+}
+/* The site's short messages, above the place buttons */
+body:has(.hall) .toast {
+  bottom: 96px;
+}
+.hall-signin {
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 26px;
+  padding-bottom: 40px;
+  text-align: center;
+}
+.hall-signin p {
+  max-width: 38ch;
+  font-size: 19px;
+  line-height: 1.5;
+}
+.hall-signin .hall-go {
+  background: rgb(255 183 61);
+}
+
+/* Search */
+.hall-finder {
+  position: absolute;
+  top: max(92px, 14vh);
+  left: 50%;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 18px 8px;
+  width: min(680px, calc(100vw - 32px));
+  padding: 18px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgb(5 11 11 / 0.92);
+  translate: -50% 0;
+  animation: hall-down 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes hall-down {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+.hall .hall-finder label {
+  display: flex;
+  flex-direction: row;
+  margin: 0;
+  align-items: center;
+  gap: 12px;
+}
+.hall-finder label svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.hall-finder input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  font-size: 24px;
+  font-weight: 640;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.hall-finder input::placeholder {
+  color: rgb(214 232 226 / 0.6);
+}
+.hall .hall-finder input:focus-visible {
+  outline: none;
+  border-color: var(--lime);
+}
+.hall-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.hall-shelves {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hall-shelves button {
+  padding: 9px 14px;
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.1;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.hall-shelves button:hover {
+  border-color: var(--ink);
+}
+.hall-shelves button[aria-pressed="true"] {
+  color: rgb(8 20 6);
+  background: var(--lime);
+  border-color: var(--lime);
+}
+
+/* Touch: the joystick from TS Labs, and two buttons that turn the wall */
+.hall-pad {
+  position: absolute;
+  left: max(22px, env(safe-area-inset-left));
+  bottom: var(--low);
+  display: none;
+  width: 128px;
+  height: 128px;
+  pointer-events: none;
+}
+.hall-pad svg {
+  position: absolute;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hall-pad .hall-ring {
+  inset: 0;
+  width: 128px;
+  height: 128px;
+}
+.hall-pad .hall-ring circle {
+  fill: rgb(3 6 11 / 0.5);
+  stroke: rgb(214 232 226 / 0.42);
+  stroke-width: 1.5;
+}
+.hall-pad .hall-ring path {
+  opacity: 0.6;
+}
+.hall-pad .knob {
+  left: 36px;
+  top: 36px;
+  width: 56px;
+  height: 56px;
+  fill: rgb(70 100 40 / 0.6);
+  stroke: var(--lime);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.hall-pad.held .knob {
+  fill: rgb(120 165 62 / 0.8);
+  transition: none;
+}
+.hall-pad.run .hall-ring circle {
+  stroke: var(--lime);
+}
+.hall-turn span {
+  align-self: center;
+  font-size: 13px;
+  text-shadow: 0 0 8px rgb(3 6 11);
+}
+.hall-turn {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(var(--low) + 30px);
+  display: none;
+  gap: 12px;
+}
+.hall-turn button {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: rgb(3 6 11 / 0.5);
+  touch-action: none;
+}
+.hall-turn button:active {
+  background: rgb(120 165 62 / 0.5);
+}
+.hall-turn svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hall[data-touch] .hall-pad {
+  display: block;
+}
+.hall[data-touch] .hall-turn {
+  display: flex;
+}
+.hall[data-touch] .hall-keys {
+  display: none;
+}
+.hall[data-touch] .hall-status {
+  bottom: calc(var(--low) + 112px);
+}
+.hall[data-touch] .hall-door {
+  bottom: calc(var(--low) + 168px);
+}
+.hall[data-touch] .hall-look {
+  top: 44%;
+  width: 46px;
+  height: 84px;
+}
+.hall[data-touch] .hall-ways {
+  bottom: auto;
+  top: max(20px, env(safe-area-inset-top));
+  margin-top: 46px;
+}
+
+.hall-flat {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  background: radial-gradient(90% 60% at 50% 0%, rgb(43 255 154 / 0.2), transparent 65%), var(--night);
+}
+.hall-flat h2 {
+  font-weight: 820;
+  font-stretch: 125%;
+}
+.hall-flat p {
+  max-width: 40ch;
+  font-size: 17px;
+}
+
+/* A tall screen: the game above, its details below */
+@media (max-aspect-ratio: 1/1) {
+  .hall[data-open] .hall-back {
+    background: linear-gradient(transparent 40%, rgb(3 6 11 / 0.9) 52%);
+  }
+  .hall-details {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: none;
+    max-height: 52vh;
+    padding: 14px max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    translate: none;
+  }
+  .hall-details h2 {
+    font-size: 28px;
+  }
+  .hall-about {
+    margin-top: 12px;
+    font-size: 16px;
+    -webkit-line-clamp: 4;
+  }
+  .hall-details dl {
+    margin-top: 12px;
+  }
+  .hall-price {
+    margin-top: 16px;
+    font-size: 26px;
+  }
+  .hall-small {
+    margin-top: 14px;
+  }
+  .hall-status {
+    max-width: 58vw;
+  }
+}
+@media (max-width: 1420px) {
+  /* No room for everything in one row: the places go above the keys. */
+  .hall:not([data-touch]) .hall-keys {
+    max-width: 62vw;
+  }
+  .hall:not([data-touch]) .hall-ways {
+    bottom: calc(var(--low) + 106px);
+  }
+  .hall:not([data-touch]) .hall-door {
+    bottom: calc(var(--low) + 178px);
+  }
+}
+@media (max-aspect-ratio: 23/20) {
+  /* The form comes up from below, with the copy above it. */
+  .hall-sell {
+    inset: 36% 0 0;
+    padding: 14px max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+    border-top: 2px solid rgb(255 183 61);
+    background: rgb(4 9 9 / 0.96);
+  }
+}
+@media (max-width: 760px) {
+  .hall.hall .hall-ways {
+    z-index: 1;
+    left: 0;
+    right: 0;
+    top: calc(max(18px, env(safe-area-inset-top)) + 88px);
+    bottom: auto;
+    margin: 0;
+    padding: 2px 16px;
+    overflow-x: auto;
+    translate: none;
+    scrollbar-width: none;
+  }
+  .hall-sell > header h2 {
+    font-size: 22px;
+  }
+  .hall-ways button {
+    flex: none;
+    min-height: 44px;
+    padding: 0 13px;
+    font-size: 14px;
+  }
+  .hall-tools {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px 18px;
+    max-width: 170px;
+  }
+  .hall-tools .view-switch {
+    order: -1;
+  }
+}
+@media (max-height: 520px) {
+  .hall-about {
+    -webkit-line-clamp: 2;
+  }
+  .hall-details {
+    max-height: calc(100vh - 60px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hall-poster,
+  .hall-details,
+  .hall-finder,
+  .hall-door {
+    transition-duration: 0.01s;
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+}

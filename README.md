@@ -26,6 +26,18 @@ Razorpay test checkout is implemented and requires server-only test credentials.
 
 The former MongoDB integration has been replaced. This creates a fresh database; old MongoDB users/data have not been imported.
 
+## Two views: Normal and Hi-Fi
+
+The header has two buttons. **Normal** is the site described above and stays the default. **Hi-Fi** (`/hifi`) is a world you walk around in, an island on the TS Labs lake: every game hangs on one great curved wall, with a place to sell and a player market on either side.
+
+- **Places.** The buttons along the screen carry you to the games, the sell screen, the player market or the TS Labs gate, and the arrow on each one points to where it is. Walking there works too: the light on the floor in front of a pavilion switches it on.
+- **Looking around.** Drag with the mouse, use the left and right arrow keys or Q/E, or hold the arrows at the sides of the screen. R turns around. A click on the ground captures the mouse (Esc frees it).
+- **Moving.** WASD walks, Shift runs, Space flies. The wheel or Z/X moves the wall, a click takes a game off it, / searches. Phones get a joystick and two buttons that move the wall.
+- **Selling.** The listing form opens on the sell screen itself, and the copy takes shape beside it as you type. It is the form of `/sell` (`SellerEditor` and `useListingForm`), with the same rules and the same API. Editing and removing listings stays on `/sell`.
+- **Shelves.** The desk under the wall switches between genres, the player market and search. Buying still opens Steam, and player copies open their normal listing page. A catalog error says so and offers a retry.
+- **From TS Labs.** Its QuestMart gate opens `/hifi?from=tslabs` and ends on the same picture the world opens with, `public/hall/arrival.webp`. If the view from the arrival point changes, run `npm run hall:picture` with the site running, deploy, then run `npm run previews -- questmart` in TS Labs.
+- **Code.** `lib/hall` holds the world (three.js, loaded only on this page), `lib/hall/plan.mjs` its tested map, `app/hifi` the page around it. `/api/games/art` looks up the larger Steam pictures for the wall. Without WebGL the page offers the normal view; reduced motion and the motion toggle calm the movement, and picture quality drops by itself on slow devices.
+
 ## Local setup
 
 Requirements: Node.js 22 and PostgreSQL 17 binaries on PATH (or `POSTGRES_BIN`). On this Windows machine the helper also checks `C:\Program Files\PostgreSQL\17\bin`.
@@ -142,6 +154,8 @@ The existing Vercel project is [quest-mart](https://vercel.com/tus-githubs-proje
 PostgreSQL 17 is hosted in [Neon project questmart](https://console.neon.tech/app/projects/dry-dream-46133473), in Singapore. The `production` and `preview` branches are separate databases. Vercel's corresponding environments each have their own pooled `DATABASE_URL` and `JWT_SECRET`; both have `NEXT_PUBLIC_ROWG_KEY`. Database connections verify TLS certificates and use the `questmart_app` role. The migration owner credential is not supplied to the deployed application. Vercel's connection-pool helper releases idle connections before functions suspend.
 
 The initial migration has been applied to both hosted branches. For future schema changes, add a numbered SQL migration, test it against preview first, then apply it to production with an owner **direct** connection. Set `DATABASE_URL` for that migration process only and run `npm run db:migrate`; never replace the Vercel runtime URL with the owner credential or run migrations on every request. Production deploys follow pushes to `main`; other branches use preview credentials. Local `.env.local` remains configured for the local database. No hosted credentials are committed.
+
+Release log (2026-12-17): pull requests #6 (theme switch and speed work), #7 (site-wide animations) and #8 (aurora light theme, phone animations, 7 unreferenced files removed from `public/`, non-breaking `npm audit fix`) are merged and live. Work reaches `main` only through a feature branch and pull request. `npm audit` still reports 17 advisories (11 moderate, 6 high, none critical) whose fixes are breaking upgrades of `next` and `@vercel/blob`; they need a separate, tested change. The technical handover in `.local/documentation` predates the theme and animation work and has not been regenerated.
 
 ## Remaining four-day work
 

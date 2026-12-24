@@ -1,7 +1,5 @@
 "use client";
-import { listingCover } from "@/lib/listing-cover.mjs";
-import { sellerErrors } from "@/lib/seller-validation.mjs";
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useSelector } from "react-redux";
 import Link from "next/link";
 import {
@@ -16,24 +14,13 @@ import {
 } from "@heroicons/react/24/outline";
 import { api } from "@/lib/client-api.mjs";
 import { useUI } from "../components/UIProvider";
+import useListingForm from "../components/useListingForm";
 import SellerEditor from "../components/SellerEditor";
 import SellerInventory from "../components/SellerInventory";
 import Dialog from "../components/Dialog";
 import ExperienceSurface, {
   ExperienceHeader,
 } from "../components/ExperienceSurface";
-const empty = {
-  title: "",
-  cover: null,
-  gameToken: null,
-  existingGameTitle: null,
-  platform: "PS5",
-  format: "disc",
-  condition: "good",
-  price: "",
-  description: "",
-  photos: [],
-};
 
 export default function Sell() {
   const userId = useSelector((state) => state.user.currentUser?._id);
@@ -44,19 +31,13 @@ function SellerStudio() {
   const user = useSelector((s) => s.user.currentUser),
     checked = useSelector((s) => s.user.sessionChecked),
     { openAuth, notify, motionDisabled } = useUI();
-  const [form, setForm] = useState(empty),
-    [items, setItems] = useState([]),
-    [editing, setEditing] = useState(null),
-    [busy, setBusy] = useState(false),
-    [uploading, setUploading] = useState(false),
-    [error, setError] = useState(""),
+  const [items, setItems] = useState([]),
     [loadError, setLoadError] = useState(""),
     [removing, setRemoving] = useState(null),
     [removeError, setRemoveError] = useState(""),
     [loading, setLoading] = useState(true),
     [page, setPage] = useState(1),
     [more, setMore] = useState(false);
-  const titleInput = useRef(null);
   const refresh = useCallback(
     async (signal) => {
       if (!user) return;
@@ -79,9 +60,11 @@ function SellerStudio() {
     refresh(c.signal);
     return () => c.abort();
   }, [refresh]);
-  function change(e) {
-    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
-  }
+  const { editor, edit: fillEditor, setBusy } = useListingForm(async (wasEditing) => {
+    if (!wasEditing && page !== 1) setPage(1);
+    else await refresh();
+  });
+  const { editing, busy, uploading, titleInput, resetEditor } = editor;
   function focusEditor() {
     titleInput.current?.scrollIntoView({
       behavior: motionDisabled ? "instant" : "smooth",
@@ -89,77 +72,8 @@ function SellerStudio() {
     });
     titleInput.current?.focus({ preventScroll: true });
   }
-  function resetEditor() {
-    setForm(empty);
-    setEditing(null);
-    setError("");
-  }
-  async function upload(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    e.target.value = "";
-    setError("");
-    if (file.size > 3000000) {
-      setError("Keep each photo under 3 MB.");
-      return;
-    }
-    setUploading(true);
-    try {
-      const body = new FormData();
-      body.set("photo", file);
-      const data = await api("/api/uploads", { method: "POST", body });
-      setForm((f) => ({ ...f, photos: [...f.photos, data.url].slice(0, 4) }));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setUploading(false);
-    }
-  }
-  function showPublishError(message) {
-    setError(message);
-    requestAnimationFrame(() => {
-      const summary = document.getElementById('listing-publish-errors');
-      summary?.focus({ preventScroll: true });
-      summary?.scrollIntoView({ behavior: motionDisabled ? 'instant' : 'smooth', block: 'center' });
-    });
-  }
-  async function submit(e) {
-    e.preventDefault();
-    if (busy || uploading) return;
-    setError("");
-    const errors = sellerErrors(form);
-    if (errors.length) { showPublishError(errors.join('\n')); return; }
-    setBusy(true);
-    try {
-      await api(editing ? "/api/listings/" + editing : "/api/listings", {
-        method: editing ? "PATCH" : "POST",
-        body: JSON.stringify({
-          ...form,
-          pricePaise: Math.round(Number(form.price) * 100),
-        }),
-      });
-      notify(editing ? "Listing updated." : "Your game is on the marketplace.");
-      const wasEditing = Boolean(editing);
-      resetEditor();
-      if (!wasEditing && page !== 1) setPage(1);
-      else await refresh();
-    } catch (err) {
-      showPublishError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  }
   function edit(item) {
-    setEditing(item.id);
-    setForm({
-      ...item,
-      gameToken: null,
-      existingGameTitle: item.steam_app_id ? item.title : null,
-      cover: listingCover(item.steam_app_id),
-      price: String(item.price_paise / 100),
-      photos: item.photos.filter(url => url !== listingCover(item.steam_app_id)),
-    });
-    setError("");
+    fillEditor(item);
     focusEditor();
   }
   async function remove() {
@@ -300,17 +214,7 @@ function SellerStudio() {
               ))}
             </div>
             <SellerEditor
-              form={form}
-              setForm={setForm}
-              editing={editing}
-              busy={busy}
-              uploading={uploading}
-              error={error}
-              titleInput={titleInput}
-              change={change}
-              upload={upload}
-              submit={submit}
-              resetEditor={resetEditor}
+              {...editor}
               username={user.username}
             />
             <SellerInventory
