@@ -6,7 +6,7 @@ import { useSelector } from "react-redux";
 import { ArrowUpRightIcon, HeartIcon, MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { catalog, genres } from "@/data/catalog.mjs";
 import { money, readable } from "@/lib/client-api.mjs";
-import { HALL_PATH, labAddress, PLACES, readArrival } from "@/lib/hall/plan.mjs";
+import { HALL_PATH, LAB_HOME, labAddress, PLACES, readArrival } from "@/lib/hall/plan.mjs";
 import SellerEditor from "../components/SellerEditor";
 import { useUI } from "../components/UIProvider";
 import useListingForm from "../components/useListingForm";
@@ -55,7 +55,7 @@ export default function Hall() {
   const pad = useRef(null);
   const compass = useRef(null);
   const hall = useRef(null);
-  const lab = useRef("https://tslabs.vercel.app/");
+  const lab = useRef(LAB_HOME);
   const tools = useRef(null);
   tools.current = { router, notify };
 
@@ -163,7 +163,7 @@ export default function Hall() {
 
       <header className="hall-top">
         <div className="hall-name">
-          <a href="https://tslabs.vercel.app/" onClick={toLab}>
+          <a href={LAB_HOME} onClick={toLab}>
             TS Labs
           </a>
           <h1>QuestMart</h1>
