@@ -13,6 +13,7 @@ import {
   CubeIcon,
 } from "@heroicons/react/24/outline";
 import { catalog, genres } from "@/data/catalog.mjs";
+import { withLargeArt } from "@/lib/game-art.mjs";
 import { useUI } from "./components/UIProvider";
 import Media from "./components/Media";
 import GamePreview from "./components/GamePreview";
@@ -86,7 +87,9 @@ export default function Discover() {
         const data = await response.json();
         if (!Array.isArray(data.results))
           throw new Error("The catalog couldn’t be loaded. Please retry.");
-        setLibrary(data);
+        const results = await withLargeArt(data.results, controller.signal);
+        if (controller.signal.aborted) return;
+        setLibrary({ ...data, results });
         setCatalogError(data.message || "");
       } catch (error) {
         if (!controller.signal.aborted) setCatalogError(error.message);

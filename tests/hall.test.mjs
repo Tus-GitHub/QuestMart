@@ -4,7 +4,7 @@ import {
   ARRIVAL, COLUMNS, GATE_Z, HALF_WALL, LAB_HOME, LAND, PAD, PAVILIONS, PLACES, RADIUS, ROWS, SOLID, WALL_Z, arrivalFov, between, columnPlace,
   fromPavilion, gateCrossed, itemAt, keepIn, labAddress, padAt, push, readArrival, sellView, shelfPlan, spin, wheelColumns,
 } from "../lib/hall/plan.mjs";
-import { artIds, artUrl, parseArt } from "../lib/game-art.mjs";
+import { artIds, artUrl, parseArt, withLargeArt } from "../lib/game-art.mjs";
 
 test("resting columns are fully shown and evenly placed across the wall", () => {
   const places = Array.from({ length: COLUMNS }, (_, i) => columnPlace(i + 0.5));
@@ -144,4 +144,19 @@ test("artwork lookups accept only plain ids and only return Steam's image host",
   );
   assert.deepEqual(art, { 570: "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/570/capsule_616x353.jpg?t=1" });
   assert.throws(() => parseArt({}, [570]));
+});
+
+test("the game list takes large artwork, and keeps the small when it cannot get it", async (t) => {
+  const games = [{ id: 570, image: "https://cdn.steamstatic.com/small.jpg" }, { id: 730, image: "/games/local.jpg", hero: "/games/local-hero.jpg" }];
+  const asked = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    asked.push(url);
+    return Response.json({ art: { 570: "https://large", 730: "https://wrong" } });
+  });
+  const [steam, local] = await withLargeArt(games, new AbortController().signal);
+  assert.deepEqual(asked, ["/api/games/art?ids=570"]);
+  assert.deepEqual([steam.image, steam.hero], ["https://large", "https://large"]);
+  assert.equal(local, games[1]);
+  t.mock.method(globalThis, "fetch", async () => { throw new Error("offline"); });
+  assert.equal(await withLargeArt(games, new AbortController().signal), games);
 });
