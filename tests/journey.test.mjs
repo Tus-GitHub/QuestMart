@@ -55,4 +55,7 @@ test("render resolution stays within mobile and desktop pixel budgets", () => {
     assert.ok(width * height * ratio * ratio <= (compact ? 850001 : 1800001));
     assert.ok(ratio <= (compact ? 1 : 1.35));
   }
+  // A small canvas may ask for more, and is still held to the pixel budget.
+  assert.equal(renderScale(360, 320, 3, true, 2), 2);
+  assert.ok(renderScale(760, 760, 3, true, 2) < 1.22);
 });
