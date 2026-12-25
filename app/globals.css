@@ -1889,7 +1889,11 @@ html[data-theme-switch]::view-transition-new(root) {
   z-index: 2;
 }
 
-/* Normal / Hi-Fi: the two ways to see the shop. */
+/* Browse / Walk in: the two ways to see the shop. */
+/* A page in the window of the walk-in world, which has its own way around. */
+[data-hall] :is(.site-header, .site-footer) {
+  display: none;
+}
 .view-switch {
   display: inline-flex;
   flex-shrink: 0;
@@ -1925,7 +1929,7 @@ html[data-theme-switch]::view-transition-new(root) {
     display: none;
   }
   .view-switch a {
-    padding: 10px;
+    padding: 10px 7px;
   }
 }
 @media (max-width: 370px) {
@@ -1936,7 +1940,13 @@ html[data-theme-switch]::view-transition-new(root) {
   .nav-actions {
     gap: 4px;
   }
+}
+@media (max-width: 340px) {
+  .nav-actions {
+    gap: 2px;
+  }
   .view-switch a {
-    padding-inline: 7px;
+    padding-inline: 4px;
+    font-size: 11px;
   }
 }

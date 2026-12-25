@@ -1,5 +1,5 @@
 /*
- * The Hi-Fi world. Type, colours and controls follow TS Labs (tslabs/src/style.css), with QuestMart's
+ * The walk-in world. Type, colours and controls follow TS Labs (tslabs/src/style.css), with QuestMart's
  * lime as the accent. Colours are written as rgb() because postcss/light-theme.cjs rewrites hex
  * colours for the light theme, and the hall is always dark.
  */
@@ -110,6 +110,11 @@ body:has(.hall) {
   display: flex;
   align-items: center;
   gap: 22px;
+}
+@media (max-width: 340px) {
+  .hall-name h1 {
+    font-size: 18px;
+  }
 }
 .hall-text {
   padding: 10px 0;
@@ -287,7 +292,7 @@ body:has(.hall) {
 .hall[data-locked] :is(.hall-tools, .hall-ways) {
   opacity: 0.55;
 }
-.hall:is([data-open], [data-selling]) :is(.hall-keys, .hall-status, .hall-pad, .hall-turn, .hall-ways, .hall-look),
+.hall:is([data-open], [data-selling], [data-page]) :is(.hall-keys, .hall-status, .hall-pad, .hall-turn, .hall-ways, .hall-look),
 .hall[data-leaving] :is(.hall-top, .hall-keys, .hall-status, .hall-pad, .hall-turn, .hall-ways, .hall-look),
 .hall[data-status="loading"] :is(.hall-keys, .hall-pad, .hall-turn, .hall-ways, .hall-look),
 .hall[data-status="flat"] :is(.hall-keys, .hall-status, .hall-pad, .hall-turn, .hall-ways, .hall-look) {
@@ -325,6 +330,77 @@ body:has(.hall) {
 }
 .hall-door span {
   font-size: 17px;
+}
+
+/* A page of the shop, over the world. The name and the switches above it stay in reach. */
+.hall-window {
+  position: absolute;
+  z-index: 2;
+  top: calc(max(18px, env(safe-area-inset-top)) + 72px);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  width: min(1280px, 100% - 2 * var(--edge));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgb(12 15 19);
+  translate: -50% 0;
+  animation: hall-shade 0.3s both;
+}
+.hall-window > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.hall-window > header button {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 640;
+  white-space: nowrap;
+  color: var(--lime);
+}
+.hall-window > header h2 {
+  min-width: 0;
+  margin-left: auto;
+  padding-right: 8px;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 720;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hall-window > p {
+  position: absolute;
+  inset: 48% 0 auto;
+  text-align: center;
+  color: var(--dim);
+}
+.hall-window iframe {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: rgb(12 15 19);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.hall-window iframe[data-loaded] {
+  opacity: 1;
+}
+/* What the page was opened from waits underneath. */
+.hall[data-page] :is(.hall-details, .hall-back, .hall-sell, .hall-finder, .hall-door, .hall-tools .hall-text) {
+  visibility: hidden;
+}
+@media (max-width: 480px) {
+  .hall-window > header button span {
+    display: none;
+  }
 }
 
 /* A game in the hand */

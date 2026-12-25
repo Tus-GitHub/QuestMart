@@ -2,17 +2,20 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { ArrowUpRightIcon, HeartIcon, MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { catalog, genres } from "@/data/catalog.mjs";
 import { money, readable } from "@/lib/client-api.mjs";
+import { checkSession } from "@/redux/user/userSlice";
 import { HALL_PATH, LAB_HOME, labAddress, PLACES, readArrival } from "@/lib/hall/plan.mjs";
 import SellerEditor from "../components/SellerEditor";
 import { openShelf } from "@/lib/hall/stock.mjs";
+import { plainClick, whereTo } from "@/lib/hall/stay.mjs";
 import { useUI } from "../components/UIProvider";
 import useListingForm from "../components/useListingForm";
 import ViewSwitch from "../components/ViewSwitch";
 import { ARRIVAL_BLUR } from "./arrival-blur.mjs";
+import PageWindow from "./PageWindow";
 
 const MARKET = "Player market";
 const SHELVES = [...genres, MARKET];
@@ -29,7 +32,6 @@ const DOORS = {
   sell: ["Sell a game", "Step into the light and the form opens"],
   market: ["Player market", "Step into the light to put players’ copies on the wall"],
 };
-const plainClick = (e) => e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
 const first = {
   status: "loading", // loading, ready, flat
@@ -59,6 +61,9 @@ export default function Hall() {
   const { saved, toggleSaved, notify } = useUI();
   const [state, tell] = useReducer((before, change) => ({ ...before, ...change }), first);
   const [picture, setPicture] = useState(false);
+  /** The page of the shop shown over the world: where it was opened, and where it is now. */
+  const [page, setPage] = useState(null);
+  const dispatch = useDispatch();
   const canvas = useRef(null);
   const pad = useRef(null);
   const compass = useRef(null);
@@ -73,6 +78,8 @@ export default function Hall() {
     const arrival = readArrival(window.location.search);
     lab.current = labAddress(document.referrer, window.location.hostname);
     setPicture(arrival.picture);
+    const asked = whereTo(arrival.page || "/", window.location.origin);
+    if (asked.kind === "page") setPage({ src: asked.at, at: asked.at });
     if (arrival.fromLab) {
       // Coming in from TS Labs happens once; a reload or a shared link should not repeat it.
       window.history.replaceState(window.history.state, "", HALL_PATH);
@@ -150,6 +157,55 @@ export default function Hall() {
   const closeForm = useCallback(() => hall.current?.closeForm(), []);
   const { status, touch, locked, stock, door, open, finding, leaving, looked, selling, form } = state;
   const live = status === "ready" && !leaving && !picture;
+  const covered = Boolean(page) && !leaving;
+
+  /* ---- The shop's own pages, in a window over the world ---- */
+  useEffect(() => {
+    if (status === "ready") hall.current?.rest(covered);
+  }, [covered, status]);
+  const closePage = useCallback(() => {
+    setPage(null);
+    void dispatch(checkSession()); // signing in or out may have happened there
+  }, [dispatch]);
+  const movePage = useCallback(
+    (to) => {
+      const { kind, at } = whereTo(to, window.location.origin);
+      if (kind === "page") setPage((now) => (now && now.at !== at ? { ...now, at } : now));
+      else if (kind === "staff") window.location.assign(at);
+      else {
+        closePage();
+        if (kind === "games") hall.current?.visit("games");
+      }
+    },
+    [closePage],
+  );
+  // Every link of the world, and of the sign-in box over it, that leads to a page opens it in the window.
+  useEffect(() => {
+    function follow(e) {
+      const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
+      if (!link || link.target || !plainClick(e) || link.closest(".view-switch, .hall-flat")) return;
+      const { kind, at } = whereTo(link.href, window.location.origin);
+      if (kind !== "page") return;
+      e.preventDefault();
+      setPage({ src: at, at });
+    }
+    document.addEventListener("click", follow, true);
+    return () => document.removeEventListener("click", follow, true);
+  }, []);
+  // The Back button closes the window before it leaves the world, and a reload opens the same page again.
+  const shown = page?.at ?? "";
+  useEffect(() => {
+    if (status === "loading" || picture || leaving) return;
+    const address = shown ? `${HALL_PATH}?page=${encodeURIComponent(shown)}` : HALL_PATH;
+    if (shown && !window.history.state?.hallOpen) window.history.pushState({ hallOpen: true }, "", address);
+    else if (window.location.pathname + window.location.search !== address) window.history.replaceState({ hallOpen: Boolean(window.history.state?.hallOpen) }, "", address);
+  }, [shown, status, picture, leaving]);
+  useEffect(() => {
+    if (!shown) return;
+    const back = () => window.history.state?.hallOpen || closePage();
+    window.addEventListener("popstate", back);
+    return () => window.removeEventListener("popstate", back);
+  }, [shown, closePage]);
 
   function toNormal(e) {
     if (!plainClick(e) || status !== "ready") return;
@@ -174,8 +230,9 @@ export default function Hall() {
       data-selling={selling || undefined}
       data-leaving={leaving || undefined}
       data-picture={picture || undefined}
+      data-page={covered || undefined}
     >
-      <canvas ref={canvas} aria-label="An island you can walk around on, with games on a great curved wall. The buttons below lead to every place. The Normal view lists the same games as an ordinary page." />
+      <canvas ref={canvas} aria-label="An island you can walk around on, with games on a great curved wall. The buttons below lead to every place. Browse lists the same games as an ordinary page." />
       {/* The picture TS Labs flies into on the way here. The hall starts from exactly this spot. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="hall-poster" src="/hall/arrival.webp" alt="" fetchPriority="high" style={{ backgroundImage: `url(${ARRIVAL_BLUR})` }} />
@@ -271,20 +328,22 @@ export default function Hall() {
         />
       ) : null}
 
+      {covered ? <PageWindow key={page.src} src={page.src} at={page.at} onClose={closePage} onMove={movePage} /> : null}
+
       {status === "flat" ? (
         <div className="hall-flat" role="alert">
-          <h2>The Hi-Fi view could not open here</h2>
-          <p>This device could not draw the 3D view. The normal view has the same games.</p>
+          <h2>You can’t walk in on this device</h2>
+          <p>It could not draw the 3D view. You can browse the same games instead.</p>
           <Link className="hall-go" href="/">
-            Open the normal view
+            Browse the games
           </Link>
         </div>
       ) : null}
       <noscript>
         <div className="hall-flat">
-          <h2>The Hi-Fi view needs JavaScript</h2>
+          <h2>Walking in needs JavaScript</h2>
           <Link className="hall-go" href="/">
-            Open the normal view
+            Browse the games
           </Link>
         </div>
       </noscript>
@@ -380,7 +439,7 @@ function usePanel(onClose, focusFirst) {
     (focusFirst ? element.querySelector(focusFirst) : element).focus({ preventScroll: true });
     function key(e) {
       // A dialog of the site on top of the panel, or an open list inside it, takes its keys first.
-      if (document.querySelector("dialog[open]")) return;
+      if (document.querySelector("dialog[open], .hall-window")) return;
       if (e.key === "Escape" && e.target.getAttribute?.("aria-expanded") === "true") return;
       if (e.key === "Escape") {
         e.preventDefault();

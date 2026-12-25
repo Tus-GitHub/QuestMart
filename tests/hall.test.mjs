@@ -4,6 +4,7 @@ import {
   ARRIVAL, COLUMNS, GATE_Z, HALF_WALL, LAB_HOME, LAND, PAD, PAVILIONS, PLACES, RADIUS, ROWS, SOLID, WALL_Z, arrivalFov, between, columnPlace,
   fromPavilion, gateCrossed, itemAt, keepIn, labAddress, padAt, push, readArrival, sellView, shelfPlan, spin, wheelColumns,
 } from "../lib/hall/plan.mjs";
+import { hallBootScript, pageName, WINDOW, whereTo } from "../lib/hall/stay.mjs";
 import { artIds, artUrl, parseArt, withLargeArt } from "../lib/game-art.mjs";
 
 test("resting columns are fully shown and evenly placed across the wall", () => {
@@ -123,8 +124,8 @@ test("the way back leads to the TS Labs the visitor came from, and nowhere else"
   assert.equal(labAddress("https://tslabs.vercel.app/", "quest-mart.vercel.app"), LAB_HOME, "a stranger's site is never gone back to");
   assert.equal(labAddress("http://localhost:5190/", "quest-mart.vercel.app"), "https://enter-tslabs.vercel.app/");
   assert.equal(labAddress("http://localhost:5190/", "localhost"), "http://localhost:5190/");
-  assert.deepEqual(readArrival("?from=tslabs&sound=off"), { fromLab: true, quiet: true, picture: false });
-  assert.deepEqual(readArrival(""), { fromLab: false, quiet: false, picture: false });
+  assert.deepEqual(readArrival("?from=tslabs&sound=off"), { fromLab: true, quiet: true, picture: false, page: "" });
+  assert.deepEqual(readArrival(""), { fromLab: false, quiet: false, picture: false, page: "" });
 });
 
 test("artwork lookups accept only plain ids and only return Steam's image host", () => {
@@ -159,4 +160,38 @@ test("the game list takes large artwork, and keeps the small when it cannot get 
   assert.equal(local, games[1]);
   t.mock.method(globalThis, "fetch", async () => { throw new Error("offline"); });
   assert.equal(await withLargeArt(games, new AbortController().signal), games);
+});
+
+test("every page of the shop opens inside the walk-in world, and only what cannot is let out", () => {
+  const origin = "https://quest-mart.vercel.app";
+  const kind = (href) => whereTo(href, origin).kind;
+  for (const page of ["/marketplace?q=doom", "/listings/7", "/checkout/7", "/orders", "/sell", "/profile", "/forgot-password", "/resend-verification"]) assert.equal(kind(page), "page", page);
+  assert.equal(whereTo("/marketplace?q=doom#top", origin).at, "/marketplace?q=doom#top");
+  assert.equal(kind("/"), "world");
+  assert.equal(kind("/walk?from=tslabs"), "world");
+  assert.equal(kind("/hifi"), "world"); // its old address
+  assert.equal(kind("/#discover"), "games");
+  assert.equal(kind("/admin/users"), "staff");
+  assert.equal(kind("/administrator"), "page");
+  assert.equal(kind("https://store.steampowered.com/app/1"), "away");
+  assert.equal(kind("https://quest-mart.vercel.app.example.com/sell"), "away");
+  for (const other of ["/api/auth/me", "mailto:a@example.com", "javascript:alert(1)", "http://"]) assert.equal(kind(other), "other", other);
+  assert.equal(readArrival("?page=%2Flistings%2F7%3Fa%3D1").page, "/listings/7?a=1");
+  assert.equal(pageName("/listings/7?a=1"), "Listing");
+  assert.equal(pageName("/orders"), "Your orders");
+});
+
+test("a page knows it is in the window only when the world opened it", () => {
+  const run = (name, framed) => {
+    const window = { name };
+    const told = [];
+    window.parent = framed ? { postMessage: (news, to) => told.push([news, to]) } : window;
+    const location = { pathname: "/orders", search: "?a=1", hash: "", origin: "https://quest-mart.vercel.app" };
+    const document = { documentElement: { dataset: { scheme: "light" } } };
+    new Function("window", "document", "location", hallBootScript)(window, document, location);
+    return { ...document.documentElement.dataset, told };
+  };
+  assert.deepEqual(run(WINDOW, true), { scheme: "dark", hall: "", told: [[{ hall: { at: "/orders?a=1" } }, "https://quest-mart.vercel.app"]] });
+  assert.deepEqual(run(WINDOW, false), { scheme: "light", told: [] });
+  assert.deepEqual(run("", true), { scheme: "light", told: [] });
 });

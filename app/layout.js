@@ -6,8 +6,10 @@ import UIProvider from "./components/UIProvider";
 import SiteHeader from "./components/SiteHeader";
 import SiteFooter from "./components/SiteFooter";
 import OutsideHall from "./components/OutsideHall";
+import HallWindow from "./components/HallWindow";
 import { themeBootScript } from "@/lib/theme.mjs";
 import { openingBootScript } from "@/lib/quest-motion.mjs";
+import { hallBootScript } from "@/lib/hall/stay.mjs";
 import "./globals.css";
 import "./animations.css";
 import "./light-theme.css";
@@ -30,6 +32,7 @@ export default function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <script dangerouslySetInnerHTML={{ __html: openingBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: hallBootScript }} />
       </head>
       <body>
         <Providers>
@@ -38,6 +41,7 @@ export default function RootLayout({ children }) {
               Skip to content
             </a>
             <ClientInitializer />
+            <HallWindow />
             <PageMotion />
             <QuestMotion />
             <OutsideHall>

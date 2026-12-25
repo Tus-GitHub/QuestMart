@@ -1,6 +1,6 @@
 import { artIds, artUrl, parseArt } from "@/lib/game-art.mjs";
 
-/** Large artwork by Steam id, for the Hi-Fi hall. Missing artwork is not an error: small pictures remain. */
+/** Large artwork by Steam id, for the walk-in hall. Missing artwork is not an error: small pictures remain. */
 export async function GET(request) {
   const ids = artIds(new URL(request.url).searchParams.get("ids"));
   if (!ids.length) return Response.json({ art: {} }, { status: 400 });

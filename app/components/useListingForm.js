@@ -20,7 +20,7 @@ const empty = {
 
 /**
  * Everything behind the listing form, shared by the seller studio (/sell) and the sell screen in the
- * Hi-Fi world. `editor` goes straight to SellerEditor. `onSaved` runs after a listing was saved.
+ * walk-in world. `editor` goes straight to SellerEditor. `onSaved` runs after a listing was saved.
  */
 export default function useListingForm(onSaved) {
   const { notify, motionDisabled } = useUI();

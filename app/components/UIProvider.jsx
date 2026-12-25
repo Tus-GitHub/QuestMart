@@ -15,6 +15,14 @@ const UIContext = createContext(null);
 // once and animate when the feature bundle (loaded separately, after hydration) arrives. The site's
 // motion toggle and the system reduced-motion setting both switch them off.
 const loadMotionFeatures = () => import("./motion-features").then((module) => module.default);
+function readSaved(text) {
+  try {
+    const ids = JSON.parse(text || "[]");
+    return Array.isArray(ids) ? ids.filter(Number.isSafeInteger).slice(0, 120) : [];
+  } catch {
+    return [];
+  }
+}
 export function useUI() {
   return useContext(UIContext);
 }
@@ -32,6 +40,8 @@ export default function UIProvider({ children }) {
     const syncStorage = (event) => {
       if (event.key === "questmart:motion-paused:v1")
         setMotionPaused(event.newValue === "true");
+      // Saved in another tab, or on a page in the window of the walk-in world.
+      if (event.key === "questmart:saved:v1") setSaved(readSaved(event.newValue));
     };
     syncPreference();
     try {
@@ -60,11 +70,7 @@ export default function UIProvider({ children }) {
   }, []);
   useEffect(() => {
     try {
-      const ids = JSON.parse(
-        localStorage.getItem("questmart:saved:v1") || "[]",
-      );
-      if (Array.isArray(ids))
-        setSaved(ids.filter(Number.isSafeInteger).slice(0, 120));
+      setSaved(readSaved(localStorage.getItem("questmart:saved:v1")));
     } catch {}
   }, []);
   useEffect(() => {

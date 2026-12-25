@@ -1,4 +1,4 @@
-// Retakes the picture the Hi-Fi hall opens with. Needs `npm run dev` running in another terminal.
+// Retakes the picture the walk-in hall opens with. Needs `npm run dev` running in another terminal.
 //   npm run hall:picture
 // TS Labs shows the same file inside its QuestMart gate (public/previews/questmart.webp there),
 // so copy it over as well: after a deploy, run `npm run previews -- questmart` in TS Labs.
@@ -52,7 +52,7 @@ try {
 
   // 1.6 to 1, like the screen inside the TS Labs gate.
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-  await send("Page.navigate", { url: `${site}/hifi?picture` });
+  await send("Page.navigate", { url: `${site}/walk?picture` });
   const ready = `document.querySelector(".hall")?.dataset.status === "ready" && !document.querySelector(".hall-status")?.textContent.startsWith("Stocking")`;
   const end = Date.now() + 90_000;
   while (!(await run(ready).catch(() => false))) {
@@ -77,7 +77,7 @@ try {
     context.drawImage(image, 0, 0, 32, 20);
     return canvas.toDataURL("image/webp", 0.6);
   })()`);
-  writeFileSync(path.join(root, "app/hifi/arrival-blur.mjs"), `// Written by scripts/hall-picture.mjs: a tiny copy of public/hall/arrival.webp, shown until the real one is here.\nexport const ARRIVAL_BLUR =\n  "${blur}";\n`);
+  writeFileSync(path.join(root, "app/walk/arrival-blur.mjs"), `// Written by scripts/hall-picture.mjs: a tiny copy of public/hall/arrival.webp, shown until the real one is here.\nexport const ARRIVAL_BLUR =\n  "${blur}";\n`);
   console.log(`arrival.webp: ${Math.round(picture.length / 1024)} kB`);
   socket.close();
 } finally {

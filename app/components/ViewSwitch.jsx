@@ -7,10 +7,10 @@ export default function ViewSwitch({ hifi = false, onNormal }) {
   return (
     <div className="view-switch" role="group" aria-label="View">
       <Link href="/" aria-current={hifi ? undefined : "true"} onClick={onNormal}>
-        Normal
+        Browse
       </Link>
       <Link href={HALL_PATH} aria-current={hifi ? "true" : undefined} prefetch={false}>
-        Hi-Fi
+        Walk in
       </Link>
     </div>
   );
